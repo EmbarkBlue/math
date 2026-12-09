@@ -1,8 +1,10 @@
 # EmbarkBlue Formal Mathematics
 
+[![DOI](https://zenodo.org/badge/github/1489260809.svg)](https://doi.org/10.5281/zenodo.24991672)
+
 Machine-verified mathematical proofs in **Lean 4** (`v4.34.1`, upstream Mathlib `d13f23b723b8a846827a245b89c10fc7d3f11612`), accompanied by LaTeX preprints and reproducible verification artifacts.
 
-**Author:** Joey Blue (EmbarkBlue)
+**Author:** Joey Blue (EmbarkBlue) · **Archive DOI (`v1.0.0`):** [`10.5281/zenodo.24991673`](https://doi.org/10.5281/zenodo.24991673)
 
 Every Lean 4 file in this repository uses `set_option autoImplicit false`, compiles with zero errors and zero warnings against unpatched upstream Mathlib, contains zero `sorry`, `admit`, `axiom`, `native_decide`, or unsafe declarations, and depends exclusively on Lean's three standard axioms: `[propext, Classical.choice, Quot.sound]`.
 
