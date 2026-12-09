@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this preprint or its Lean 4 formalization, please cite it as below."
+title: "The Exact Single-Letter Entropy Limit for Frankl's Union-Closed Sets Conjecture: Zero-Slack Attainment and Universal Two-Copy Impossibility in Lean 4"
+authors:
+  - family-names: "Blue"
+    given-names: "Joey"
+    affiliation: "EmbarkBlue"
+version: "1.0.0"
+date-released: "2026-12-08"
+license: "MIT"
+repository-code: "https://github.com/EmbarkBlue/math"
+keywords:
+  - "union-closed sets conjecture"
+  - "Frankl's conjecture"
+  - "entropy method"
+  - "conditionally i.i.d. coupling"
+  - "Lean 4"
+  - "formal verification"

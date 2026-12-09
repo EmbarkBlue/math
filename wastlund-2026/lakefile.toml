@@ -1,0 +1,18 @@
+name = "WastlundZeroFree"
+version = "0.1.0"
+defaultTargets = ["WastlundZeroFree"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "d13f23b723b8a846827a245b89c10fc7d3f11612"
+
+[[lean_lib]]
+name = "WastlundZeroFree"
+srcDir = "Lean"
+roots = [
+  "arxiv_2602_07563_k4_zero_free",
+  "wastlund_all_k_zero_free",
+  "wastlund_k5_diag_zero_free",
+  "wastlund_k5_full_zero_free",
+]

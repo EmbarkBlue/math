@@ -1,0 +1,567 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage[margin=1in]{geometry}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\dd}{\,\mathrm{d}}
+\DeclareMathOperator{\coordCount}{coordCount}
+\DeclareMathOperator{\supp}{supp}
+
+\title[Exact Single-Letter Entropy Limit for Frankl's Conjecture]{%
+The Exact Single-Letter Entropy Limit for Frankl's Union-Closed Sets Conjecture:\texorpdfstring{\\}{ }
+Zero-Slack Attainment and Universal Two-Copy Impossibility in Lean 4}
+
+\author[Joey Blue (EmbarkBlue)]{Joey Blue\\[2pt]\normalfont\small EmbarkBlue}
+\address{EmbarkBlue}
+
+\date{December 8, 2026}
+
+\begin{document}
+
+\begin{abstract}
+We determine the exact sharp threshold of the single-letter two-copy entropy method for Frankl's union-closed sets conjecture and provide complete, self-contained formal proofs of both matching directions in Lean~4 (\texttt{v4.34.1}, Mathlib, \texttt{autoImplicit = false}, with zero \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or custom axioms).
+Let $H(x) := -x\log x - (1-x)\log(1-x)$ denote the natural-logarithm binary entropy and define
+\[
+  \widehat{c}
+  \;:=\;
+  \frac{1}{2} - \frac{1}{\log 2}\max_{x \in [0,1]}\!\Bigl(x H(x) - \frac{1}{2}H(x^2)\Bigr)
+  \;=\; 0.38288525996679779655\ldots,
+\]
+attained at the unique maximizer $\widehat{x} = 0.69090773872540775455\ldots$ of $J(x) := x H(x) - \frac{1}{2}H(x^2)$ on $(0,1)$.
+First (\textbf{Theorem~1}), we prove with zero slack that every finite non-trivial union-closed family $\cF \subseteq 2^{[n]}$ contains an element belonging to at least $\widehat{c}\,|\cF|$ sets of $\cF$.
+Our kernel-certified 16-digit enclosure
+\[
+  \frac{3828852599667977}{10^{16}} \;<\; \widehat{c} \;<\; \frac{3828852599667978}{10^{16}}
+\]
+strictly improves upon the October~2026 lower bound $1914426274833989/5000000000000000 = 0.3828852549667978$ of Costa and Sadhu (\texttt{arXiv:2610.02295}) by closing the remaining $5 \times 10^{-9}$ slack through exact critical-point tuning, a local positive-definite Hessian certificate around the tangency point $(\widehat{t},0)$, and a 618-cell adaptive mean-value interval cover.
+Second (\textbf{Theorem~2}), we give an independent, self-contained full-Mathlib Lean~4 proof of the matching universal impossibility theorem for Liu's single-letter two-copy framework (simultaneously and independently established on December~6, 2026 by Eriksson~\cite{eriksson} via standalone constructive Lean~4 lemmas): for \emph{every} finite convex combination of the independent two-copy protocol and arbitrary valid two-copy Bernoulli coupling protocols constrained by conditionally i.i.d.\ couplings $\cC_3(P)$ with arbitrary positive Hirschfeld--Gebelein--R\'enyi maximal-correlation caps $\eta_j > 0$---without any $m(P)/m$ relaxation and without any rank-$1$ product relaxation---Liu's single-letter criterion with factor $\gamma \ge 1$ (respectively $\gamma > 1$) forces $c \le \widehat{c}$ (respectively $c < \widehat{c}$).
+This tightens Proposition~7.2 of Costa and Sadhu from $0.400361\ldots$ all the way down to $\widehat{c}$, and together with our unconditional zero-slack attainment theorem (Theorem~1) proves inside Mathlib that $\widehat{c}$ is the exact optimal constant achievable by single-letter two-copy $\cC_3$ / maximal-correlation entropy methods.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+A finite family $\cF$ of subsets of a finite ground set $[n] := \{0,1,\dots,n-1\}$ is \emph{union-closed} if $A \cup B \in \cF$ whenever $A, B \in \cF$; it is \emph{non-trivial} if it is nonempty and contains at least one nonempty set.
+Frankl's union-closed sets conjecture (1979; see the survey of Bruhn and Schaudt~\cite{bruhn-schaudt}) asserts that in every finite non-trivial union-closed family $\cF$, there exists an element $i \in [n]$ belonging to at least $\frac{1}{2}|\cF|$ sets of $\cF$.
+Define the universal abundance constant
+\[
+  c_{\mathrm{UC}}
+  \;:=\;
+  \inf_{\cF}\;\max_{i \in [n]}\;\frac{|\{S \in \cF : i \in S\}|}{|\cF|},
+\]
+where the infimum runs over all $n \ge 1$ and all finite non-trivial union-closed families $\cF \subseteq 2^{[n]}$.
+Frankl's conjecture asks whether $c_{\mathrm{UC}} = \frac{1}{2}$.
+
+In November~2022, Gilmer~\cite{gilmer} introduced an entropy method for union-closed families, proving the first constant lower bound $c_{\mathrm{UC}} \ge 0.01$.
+Within weeks, Alweiss, Huang, and Sellke~\cite{ahs}, Chase and Lovett~\cite{chase-lovett}, and Sawin~\cite{sawin} sharpened the two-copy independent entropy inequality to the golden-ratio bound $c_{\mathrm{UC}} \ge (3-\sqrt{5})/2 \approx 0.38196601$.
+Subsequent work broke past the golden ratio by exploiting structured couplings and multi-copy or conditionally i.i.d.\ protocols: Yu~\cite{yu} and Cambie~\cite{cambie} reached $c_{\mathrm{UC}} \ge 0.38234553$; Liu~\cite{liu} introduced a general single-letter conditionally i.i.d.\ ($\cC_3$) coupling framework and achieved $c_{\mathrm{UC}} \ge 0.38270908$ via his Example~5 protocol; and in October~2026, Costa and Sadhu~\cite{costa-sadhu} combined the independent protocol with a continuously parameterized version $\Pi^{(5)}_\ell$ of Liu's Example~5 to establish $c_{\mathrm{UC}} \ge 0.3828852549667978$, within $5 \times 10^{-9}$ of the ceiling $\widehat{c} \approx 0.3828852599667978$ of their product-relaxed multiplicative inequality (Theorem~7.1 of~\cite{costa-sadhu}).
+At the same time, Costa and Sadhu proved in Proposition~7.2 of~\cite{costa-sadhu} that no single-letter two-copy protocol can exceed $1 - x_c \approx 0.40036117$ by testing Dirac point masses, leaving open both whether $\widehat{c}$ itself is attained with zero slack and whether dropping their multiplicative $m(P)/m$ relaxation or rank-$1$ product relaxation could push single-letter two-copy methods significantly past $\widehat{c}$ toward $0.400361$.
+
+\begin{table}[ht]
+\centering
+\caption{Progression of unconditional entropy-method lower bounds on $c_{\mathrm{UC}}$ and exact single-letter upper barriers.}
+\label{tab:history}
+\small
+\begin{tabular}{@{}llll@{}}
+\hline
+Reference & Year & Bound / Barrier & Mechanism \\
+\hline
+Gilmer~\cite{gilmer} & 2022 & $c_{\mathrm{UC}} \ge 0.01$ & Independent 2-copy entropy \\
+Alweiss--Huang--Sellke~\cite{ahs}, & 2022 & $c_{\mathrm{UC}} \ge \frac{3-\sqrt{5}}{2} \approx 0.38196601$ & Sharp 2-copy independent coupling \\
+\quad Chase--Lovett~\cite{chase-lovett}, Sawin~\cite{sawin} & & & \\
+Yu~\cite{yu}, Cambie~\cite{cambie} & 2023--25 & $c_{\mathrm{UC}} \ge 0.38234553$ & 2-copy coupling / max-correlation \\
+Liu~\cite{liu} & 2023--24 & $c_{\mathrm{UC}} \ge 0.38270908$ & Conditionally i.i.d.\ $\cC_3$ (Example~5, $\ell=1$) \\
+Costa--Sadhu~\cite{costa-sadhu} & Oct 2026 & $c_{\mathrm{UC}} \ge 0.3828852549667978$ & Tuned $\Pi^{(5)}_{\ell_0}$ ($\ell_0 = \frac{1409}{2000}$, slack $5\times 10^{-9}$) \\
+Costa--Sadhu~\cite{costa-sadhu} (Prop.~7.2) & Oct 2026 & $c_{\text{Dirac}} \le 0.40036117$ & Dirac-measure single-letter ceiling \\
+Eriksson~\cite{eriksson} & Dec 6, 2026 & $c_{\cC_3} \le \widehat{c} \approx 0.3828852599667978$ & Universal $\cC_3$ / all-$k$-copy barrier (priority) \\
+\hline
+\textbf{This work (Theorem~\ref{thm:main-lower})} & Dec 2026 & $c_{\mathrm{UC}} \ge \widehat{c} \approx 0.3828852599667978$ & Exact zero-slack attainment (Mathlib Lean~4) \\
+\textbf{This work (Theorem~\ref{thm:main-barrier})} & Dec 2026 & $c_{\mathrm{Liu}} \le \widehat{c} \approx 0.3828852599667978$ & Independent Mathlib Lean~4 $\cC_3$/$\rho_{\max}$ barrier \\
+\hline
+\end{tabular}
+\end{table}
+
+This paper resolves both questions completely and certifies the entire argument inside the Lean~4 kernel (\texttt{v4.34.1} with upstream Mathlib):
+\begin{enumerate}
+\item \textbf{Zero-slack attainment (Theorem~\ref{thm:main-lower}):} We prove $c_{\mathrm{UC}} \ge \widehat{c}$ with zero slack, including the explicit 16-digit lower bound $c_{\mathrm{UC}} \ge 3828852599667977 / 10^{16}$ that strictly beats~\cite{costa-sadhu}.
+\item \textbf{Matching universal two-copy impossibility (Theorem~\ref{thm:main-barrier}):} We prove that \emph{every} finite convex combination of the independent two-copy protocol and arbitrary valid two-copy Bernoulli coupling protocols over $\cC_3(P)$ with arbitrary positive HGR maximal-correlation caps $\eta_j > 0$ satisfies $c \le \widehat{c}$ (and $c < \widehat{c}$ for $\gamma > 1$), even without the $m(P)/m$ factor and without any rank-$1$ product relaxation.
+\end{enumerate}
+Together, Theorems~\ref{thm:main-lower} and~\ref{thm:main-barrier} pin down the exact optimal constant of the single-letter two-copy $\cC_3$ / maximal-correlation entropy method: it is $\widehat{c}$, to infinite precision.
+
+\section{Definitions and Main Results}
+
+Throughout this paper, $\log$ denotes the natural logarithm, and for $x \in \R$ we define the binary entropy in nats via Mathlib's \texttt{Real.negMulLog}:
+\[
+  H(x) := \operatorname{negMulLog}(x) + \operatorname{negMulLog}(1-x) = -x\log x - (1-x)\log(1-x),
+\]
+with $H(0) = H(1) = 0$ and $H(1/2) = \log 2$.
+Define the auxiliary function $J : \R \to \R$ and its derivative $J' : (0,1) \to \R$ by
+\begin{align}
+  J(x) &:= x H(x) - \frac{1}{2} H(x^2), \label{eq:J-def}\\
+  J'(x) &= -(1-x)\log(1-x) - x\log(1+x). \label{eq:Jderiv-def}
+\end{align}
+On $(0,1)$, $J''(x) = \log\!\bigl(\frac{1-x}{1+x}\bigr) + \frac{1}{1+x}$ is strictly negative on $[0.69, 0.70]$, and $J$ attains a unique global maximum on $[0,1]$ at the unique root $\widehat{x} \in (0,1)$ of $J'(x) = 0$.
+We define the exact critical constants:
+\begin{align}
+  \widehat{m} &:= \frac{1}{2} + \frac{J(\widehat{x})}{\log 2}, &
+  \widehat{c} &:= 1 - \widehat{m} = \frac{1}{2} - \frac{J(\widehat{x})}{\log 2}, \label{eq:chat-def}\\
+  \widehat{\tau} &:= \frac{1 - 2\widehat{x}^2}{2\widehat{x}^2(1-\widehat{x})^2}, &
+  \widehat{\ell} &:= \sqrt{\widehat{\tau}}, \label{eq:tauhat-def}\\
+  \widehat{\alpha} &:= \frac{1}{2\widehat{m}}, &
+  \widehat{\beta} &:= 1 - \widehat{\alpha}, \qquad \widehat{t} := -\log \widehat{x}. \label{eq:alphabetahat-def}
+\end{align}
+High-precision enclosures of all critical constants (verified in Section~\ref{sec:proof-lower}) are:
+\begin{align*}
+  \widehat{x} &= 0.69090773872540775455\ldots, &
+  \widehat{c} &= 0.38288525996679779655\ldots,\\
+  \widehat{m} &= 0.61711474003320220344\ldots, &
+  \widehat{\tau} &= 0.49657476751153440618\ldots,\\
+  \widehat{\ell} &= 0.70468061383263156020\ldots, &
+  \widehat{\alpha} &= 0.81022209901046739061\ldots,\\
+  \widehat{\beta} &= 0.18977790098953260938\ldots, &
+  \widehat{t} &= 0.36974898261596274803\ldots.
+\end{align*}
+
+\subsection{Theorem 1: Exact Zero-Slack Attainment}
+
+For a finite family $\cF$ of subsets of $\mathrm{Fin}\,n$, write $\operatorname{IsNonTrivialUC}(\cF)$ if $\cF$ is union-closed, nonempty, and contains a nonempty set, and $\coordCount(\cF, i) := |\{S \in \cF : i \in S\}|$.
+
+\begin{theorem}[Exact Zero-Slack Attainment; Lean: \texttt{Frankl328.frankl\_exact\_c\_hat\_bound}]
+\label{thm:main-lower}
+For every $n \in \N$ and every finite non-trivial union-closed family $\cF \subseteq 2^{\mathrm{Fin}\,n}$, there exists $i \in \mathrm{Fin}\,n$ such that
+\[
+  \widehat{c} \cdot |\cF| \;\le\; \coordCount(\cF, i).
+\]
+Furthermore, $\widehat{c}$ satisfies the exact 16-digit enclosure (\texttt{Frankl328.c\_hat\_bounds})
+\[
+  \frac{3828852599667977}{10^{16}} \;<\; \widehat{c} \;<\; \frac{3828852599667978}{10^{16}},
+\]
+strictly exceeding the Costa--Sadhu threshold $1914426274833989/5000000000000000$ (\texttt{Frankl328.c\_hat\_gt\_costa\_sadhu\_2026}).
+Consequently (\texttt{Frankl328.frankl\_beats\_costa\_sadhu\_2026}), every finite non-trivial union-closed family $\cF$ has an element $i$ with
+\[
+  \frac{3828852599667977}{10^{16}} \cdot |\cF| \;\le\; \coordCount(\cF, i).
+\]
+\end{theorem}
+
+\subsection{Theorem 2: Matching Universal Two-Copy Impossibility}
+
+We formalize Liu's single-letter two-copy criterion~\cite{liu} directly on finite probability distributions without any relaxation.
+
+\begin{definition}[Conditionally i.i.d.\ couplings, HGR maximal correlation, and valid 2-copy kernels]
+\label{def:liu-framework}
+Let $\alpha$ be a finite type and $P = (p_a)_{a \in \alpha}$ a probability distribution on $\alpha$ (\texttt{FinProb}).
+\begin{enumerate}
+\item A coupling $\rho : \alpha \times \alpha \to \R$ lies in $\cC_3(P)$ (\texttt{IsC3Coupling}) if there exist $k \in \N$, a probability distribution $\lambda$ on $\mathrm{Fin}\,k$, and distributions $Q_1, \dots, Q_k$ on $\alpha$ such that
+\[
+  \rho(a,b) = \sum_{r=1}^k \lambda_r Q_r(a) Q_r(b) \quad (\forall a,b \in \alpha)
+  \qquad\text{and}\qquad
+  \sum_{r=1}^k \lambda_r Q_r(a) = P(a) \quad (\forall a \in \alpha).
+\]
+\item For $\eta \in \R$, $\rho$ satisfies the Hirschfeld--Gebelein--R\'enyi (HGR) maximal-correlation bound $\rho_{\max}(\rho) \le \eta$ (\texttt{MaxCorrLe}) if for all $f, g : \alpha \to \R$ with $\sum_a P(a) f(a) = \sum_a P(a) g(a) = 0$,
+\[
+  \Bigl(\sum_{a,b} \rho(a,b) f(a) g(b)\Bigr)^2
+  \;\le\;
+  \eta^2 \Bigl(\sum_a P(a) f(a)^2\Bigr)\Bigl(\sum_b P(b) g(b)^2\Bigr).
+\]
+\item A function $K : \R \times \R \to \R$ is a \emph{valid two-copy entropy kernel} (\texttt{IsValid2CopyKernel}) if on $[0,1]^2$: $0 \le K(x,y) \le \log 2$, $K(0,x) = K(x,0) = 0$, and $K(1,1) = 0$.
+(Every two-copy Bernoulli coupling protocol $\Pi$ with $K(x,y) := H(\Pi_{1-x,1-y}(0,0))$ satisfies these conditions automatically, because $x = 0$ forces the union bit to be $1$ deterministically, and $x = y = 1$ forces the union bit to be $0$ deterministically.)
+\item For $N \in \N$, weights $w_0 \ge 0$, $w_1,\dots,w_N \ge 0$ with $w_0 + \sum_{j=1}^N w_j = 1$, positive correlation caps $\eta_1,\dots,\eta_N > 0$, valid kernels $K_1,\dots,K_N$, and parameters $c \in (0,1)$, $\gamma > 0$, we say that $(c, \gamma, w_0, w, \eta, K)$ satisfies \emph{Liu's single-letter criterion} (\texttt{SatisfiesLiuCriterion}) if for every $k \in \N$, every distribution $P$ on $\mathrm{Fin}\,k$, every $v : \mathrm{Fin}\,k \to [0,1]$ with $\sum_a P(a) v(a) \ge 1 - c$, and every family of couplings $\rho_j \in \cC_3(P)$ with $\rho_{\max}(\rho_j) \le \eta_j$ ($j \in \mathrm{Fin}\,N$),
+\begin{equation}
+  \gamma \sum_{a} P(a) H(v(a))
+  \;\le\;
+  w_0 \sum_{a,b} P(a) P(b) H(v(a)v(b))
+  + \sum_{j=1}^N w_j \sum_{a,b} \rho_j(a,b) K_j(v(a), v(b)).
+  \label{eq:liu-criterion}
+\end{equation}
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Universal Two-Copy Impossibility; Lean: \texttt{Frankl328Barrier.universal\_2copy\_liu\_barrier}]
+\label{thm:main-barrier}
+Let $N \in \N$, $c \in (0,1)$, $w_0 \ge 0$, $w_j \ge 0$ with $w_0 + \sum_{j=1}^N w_j = 1$, $\eta_j > 0$, and valid two-copy kernels $K_j$ ($j \in \mathrm{Fin}\,N$) satisfy Liu's single-letter criterion~\eqref{eq:liu-criterion}.
+Then:
+\begin{enumerate}
+\item (\texttt{adversary1\_w0\_floor}) The independent protocol weight satisfies the universal floor
+\[
+  w_0 \;\ge\; \frac{\gamma}{2(1 - c)}.
+\]
+\item (\texttt{universal\_2copy\_liu\_barrier}) If $\gamma \ge 1$, then $c \le \widehat{c}$.
+\item (\texttt{universal\_2copy\_liu\_barrier\_strict}) If $\gamma > 1$, then $c < \widehat{c}$.
+\end{enumerate}
+\end{theorem}
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:main-lower}}{1}: Exact Zero-Slack Attainment}
+\label{sec:proof-lower}
+
+The proof of Theorem~\ref{thm:main-lower} cleanly separates into three self-contained layers that mirror our Lean~4 module architecture: (i) the finite-probability entropy spine, (ii) the exact analytic calculus and tangency reduction, and (iii) the pure-integer kernel-decided interval certificates.
+
+\subsection{Step 1: Entropy Spine and Reduction to Two Pointwise Inequalities}
+
+Given a finite non-trivial union-closed family $\cF \subseteq 2^{\mathrm{Fin}\,n}$ with $|\cF| \ge 2$ (the case $|\cF| = 1$ holds trivially since $c \le 1$), let $A$ be uniformly distributed on $\cF$ and let $p_i := \mathbb{P}(i \notin A) = 1 - \coordCount(\cF,i)/|\cF| \in [0,1]$ be the coordinate absence probabilities.
+Assume for contradiction that $\max_i \coordCount(\cF,i)/|\cF| < \widehat{c}$, so $p_i > \widehat{m}$ for every $i \in \mathrm{Fin}\,n$.
+By the prefix chain rule for Shannon entropy on finite distributions,
+\[
+  \log |\cF| = H(A) = \sum_{i=0}^{n-1} H(A_i \mid A_{<i}),
+\]
+and for any conditionally i.i.d.\ coupling $(A, B)$ with marginal $A$ (induced by a coordinate-wise coupling protocol $\Pi$), union-closure $A \cup B \in \cF$ and data processing give $\log|\cF| \ge H(A \cup B)$.
+Applying this to the independent coupling $\Pi^{(0)}$ with weight $\widehat{\alpha}$ and Liu's parameterized Example~5 protocol $\Pi^{(5)}_{\widehat{\ell}}$ with weight $\widehat{\beta} = 1 - \widehat{\alpha}$---whose union-zero kernel is
+\[
+  r_{\widehat{\ell}}(x,y) := xy\bigl(1 + \widehat{\tau}(1-x)(1-y)\bigr),
+  \qquad
+  g_{\widehat{\ell}}(x) := r_{\widehat{\ell}}(x,x) = x^2\bigl(1 + \widehat{\tau}(1-x)^2\bigr)
+\]
+and whose induced prefix couplings lie in $\cC_3$---reduces Theorem~\ref{thm:main-lower} (\texttt{frankl\_of\_costa\_sadhu\_pointwise\_cert}) to two deterministic pointwise inequalities on $[0,1]^2$:
+\begin{align}
+  H(g_{\widehat{\ell}}(x)) H(g_{\widehat{\ell}}(y)) &\;\le\; H(r_{\widehat{\ell}}(x,y))^2
+  && \forall x, y \in [0,1], \label{eq:L1}\\
+  \frac{x H(y) + y H(x)}{\widehat{m}} &\;\le\; 2\widehat{\alpha} H(xy) + 2\widehat{\beta}\sqrt{H(g_{\widehat{\ell}}(x)) H(g_{\widehat{\ell}}(y))}
+  && \forall x, y \in [0,1]. \label{eq:L2}
+\end{align}
+Indeed, \eqref{eq:L1} together with positive correlation on $\cC_3(P)$ ($\iint \psi(x)\psi(y)\dd\rho \ge (\int \psi\dd P)^2$) lower-bounds the Example~5 entropy by $(\int \sqrt{H(g_{\widehat{\ell}}(x))}\dd P(x))^2$; integrating~\eqref{eq:L2} against $P \otimes P$ and dividing by $2$ then gives
+\[
+  \widehat{\alpha}\iint H(xy)\dd P\dd P + \widehat{\beta}\Bigl(\int \sqrt{H(g_{\widehat{\ell}}(x))}\dd P\Bigr)^2
+  \;\ge\; \frac{m(P)}{\widehat{m}} \int H\dd P.
+\]
+Summing over coordinates $i = 0, \dots, n-1$, since $m(P_i) = p_i > \widehat{m}$ on every coordinate with positive conditional entropy, we obtain the strict contradiction $\log|\cF| > \log|\cF|$ (using $|\cF| \ge 2 \implies H(A) > 0$).
+
+\subsection{Step 2: Exact Critical Constants via \texorpdfstring{$2^{68}$}{68-Bit}-Scaled Pure-Integer Arithmetic}
+
+To avoid any floating-point trust or \texttt{native\_decide}, we certify the unique maximizer $\widehat{x}$ and all derived constants $(\widehat{c}, \widehat{m}, \widehat{\tau}, \widehat{\alpha}, \widehat{\beta}, \widehat{t})$ inside Lean's kernel using pure-$\N$ outward-rounded interval arithmetic at scale $S_{\mathrm{HI}} = 2^{68}$.
+Using the monotonically bracketed series
+\[
+  \log\!\Bigl(\frac{1+u}{1-u}\Bigr) = 2\sum_{j=0}^{N-1} \frac{u^{2j+1}}{2j+1} + R_N(u),
+  \qquad
+  0 \le R_N(u) \le \frac{8}{3}\frac{u^{2N+1}}{2N+1} \quad \bigl(0 \le u \le \tfrac{1}{2}\bigr),
+\]
+we verify $J'(x_{\mathrm{lo}}) > 0$ at $x_{\mathrm{lo}} = 6909077387254077/10^{16}$ and $J'(x_{\mathrm{hi}}) < 0$ at $x_{\mathrm{hi}} = 6909077387254078/10^{16}$.
+Combined with strict monotonicity of $J'$ on $[x_{\mathrm{lo}}, x_{\mathrm{hi}}]$ (via $J'' < 0$), the Intermediate Value Theorem yields the unique root $\widehat{x} \in (x_{\mathrm{lo}}, x_{\mathrm{hi}})$ (\texttt{exists\_unique\_x\_hat}, \texttt{x\_hat\_bracket}).
+Evaluating $J(\widehat{x})/\log 2$ over this $10^{-16}$-width enclosure yields
+\[
+  \frac{3828852599667977}{10^{16}} \;<\; \widehat{c} \;<\; \frac{3828852599667978}{10^{16}},
+  \qquad
+  \frac{49}{100} \le \widehat{\tau} \le \frac{1}{2},
+  \qquad
+  \frac{40}{128} \le \widehat{t} \le \frac{55}{128}.
+\]
+
+\subsection{Step 3: Proof of Lemma~1 (Inequality~\texorpdfstring{\eqref{eq:L1}}{(5)}) via Bernstein Positivity}
+
+Following the logarithmic derivative reduction of Costa and Sadhu~\cite{costa-sadhu} (formalized in \texttt{lemma1\_of\_bernstein\_cert}), for any $\tau \in (0,1)$, inequality~\eqref{eq:L1} follows from two finite conditions:
+\begin{enumerate}
+\item $g_\tau(45/64) > \frac{1}{2}$ (certified at $\widehat{\tau} \ge 49/100$ directly by rational arithmetic in \texttt{g\_at\_45\_64\_gt\_half}); and
+\item for all $x, y \in [0, 45/64]$ and $\tau \in [0, 1/2]$,
+\begin{equation}
+  \tau\bigl(1 - r_\tau(x,y)\bigr)
+  \;\le\;
+  \bigl(1 + \tau(1-x)(1-y)\bigr)
+  \bigl(1 + \tau(1-2x)(1-y)\bigr)
+  \bigl(1 + \tau(1-x)(1-2y)\bigr).
+  \label{eq:bernstein-poly}
+\end{equation}
+\end{enumerate}
+Writing $x = \frac{45}{64} s$ and $y = \frac{45}{64} t$ with $s, t \in [0,1]$, the difference $\mathrm{RHS} - \mathrm{LHS}$ of~\eqref{eq:bernstein-poly} is a symmetric polynomial of bidegree $(3,3)$ in $(s,t)$ and degree $3$ in $\tau$.
+Expanding in the bidegree-$(3,3)$ Bernstein basis $\binom{3}{i}\binom{3}{j} s^i(1-s)^{3-i} t^j(1-t)^{3-j}$, every one of the 16 Bernstein coefficients $B_{ij}(\tau)$ is strictly positive for all $\tau \in [0, 1/2]$ (with minimum value $> 0.5544$ at $\tau = \widehat{\tau}$).
+In Lean (\texttt{lem1\_bernstein\_nonneg}), this is proved uniformly for all $\tau \in [0,1/2]$ by a single algebraic \texttt{ring} identity and \texttt{positivity}.
+
+\subsection{Step 4: Proof of Lemma~2 (Inequality~\texorpdfstring{\eqref{eq:L2}}{(6)}) with Zero Slack}
+
+Changing variables to $x = e^{-s}$, $y = e^{-\sigma}$ with $0 < s \le \sigma$, set
+\[
+  G(u) := e^u H(e^{-u}), \qquad W_0(\tau, u) := e^{2u} H(g_\tau(e^{-u})), \qquad \Gamma(\tau, u) := \sqrt{W_0(\tau, u)}.
+\]
+Dividing~\eqref{eq:L2} by $2xy$ reduces it to showing $\widehat{F}(\sigma, s) \ge 0$ for all $0 < s \le \sigma$, where
+\[
+  \widehat{F}(u, v) := \widehat{\alpha} G(u + v) + \widehat{\beta} \Gamma(\widehat{\tau}, u)\Gamma(\widehat{\tau}, v) - \widehat{\alpha}\bigl(G(u) + G(v)\bigr),
+\]
+using the exact relation $\widehat{\alpha} = \frac{1}{2\widehat{m}}$ (so the positive $\frac{1}{8\cdot 10^8} G(s+\sigma)$ safety slack of~\cite{costa-sadhu} is completely absent!).
+Because both $G$ and $W_0(\widehat{\tau}, \cdot)$ are strictly increasing on $(0,\infty)$ (\texttt{G\_strictMonoOn}, \texttt{W0\_strictMonoOn}), the domain $0 < s \le \sigma$ partitions into five regions:
+
+\begin{itemize}
+\item \textbf{Global 1D comparison certificates:} We prove two global one-variable inequalities for all $v > 0$:
+  \[
+    G(16v) \ge \frac{178}{25} G(v) \qquad (\texttt{G\_16\_ge\_178\_25}),
+    \qquad
+    W_0(\widehat{\tau}, v) \ge \frac{8}{5} G(v) \qquad (\texttt{W0\_ge\_8\_5\_G}).
+  \]
+  Each is proved analytically on the two tails ($v \le 2^{-10}$ and $v \ge 1$ for $G(16v)$; $v \le 2^{-12}$ and $v \ge 4$ for $W_0$) and by a kernel-decided adaptive binary tree at scale $S = 2^{32}$ on the compact middle interval ($238$ leaves for $G(16v)$; $244$ leaves for $W_0$).
+\item \textbf{Analytic Cases~1, 2, 3:} Using the three kernel-decided scalar margins (\texttt{cases\_1\_2\_3\_margins})
+  \[
+    \widehat{\alpha} \le \frac{8}{5}\widehat{\beta}\sqrt{\frac{178}{25}},
+    \qquad
+    \widehat{\alpha} \le \widehat{\beta}\, W_0(\widehat{\tau}, 2),
+    \qquad
+    \widehat{\alpha} \le 8\widehat{\beta}\log 2,
+  \]
+  the exact concavity deficit $D := G(s) + G(\sigma) - G(s+\sigma) \in [0, \min(G(s)-s, 1, (s+\sigma)H(s/(s+\sigma)))]$ closes Case~1 ($G(\sigma) \ge \frac{178}{25}G(s)$), Case~2 ($s \ge 2$), and Case~3 ($\sigma \le 2^{-10}$) with zero slack.
+\item \textbf{Exact tangency and local positive-definite Hessian on $[40/128, 55/128] \times [0, 7/128]$:}
+  Set $t := (s+\sigma)/2$ and $d := (\sigma-s)/2 \ge 0$, so $\sigma = t + d$ and $s = t - d$.
+  At the exact critical point $(t, d) = (\widehat{t}, 0)$, we have $g_{\widehat{\tau}}(\widehat{x}) = \frac{1}{2}$ by~\eqref{eq:tauhat-def}, and therefore \emph{both} the value and the gradient vanish identically:
+  \[
+    \widehat{F}(\widehat{t}, \widehat{t}) = 0,
+    \qquad
+    \partial_t\bigl[\widehat{F}(t+d, t-d)\bigr]\big|_{(\widehat{t},0)} = 0,
+    \qquad
+    \partial_d\bigl[\widehat{F}(t+d, t-d)\bigr]\big|_{(\widehat{t},0)} = 0.
+  \]
+  Here $\partial_t\widehat{F}(\widehat{t},\widehat{t}) = 0$ is an exact consequence of $J'(\widehat{x}) = 0$ (\texttt{F\_td\_t\_deriv\_zero\_at\_tangency}), while $\partial_d = 0$ holds by symmetry in $(u,v)$.
+  Consequently, strict positive-definiteness of the Hessian $D^2 \widehat{F}$ throughout the dyadic rectangle $B_{\mathrm{loc}} := [40/128, 55/128] \times [0, 7/128] \ni (\widehat{t}, 0)$ implies $\widehat{F}(t+d, t-d) \ge 0$ on all of $B_{\mathrm{loc}}$ by 1D slice convexity along rays from $(\widehat{t},0)$ (\texttt{F\_td\_nonneg\_of\_hessian\_pd}).
+  We certify $F_{tt} > 0$, $F_{dd} > 0$, and $F_{tt} F_{dd} - F_{td}^2 > 0$ on $B_{\mathrm{loc}}$ (\texttt{local\_hessian\_pd}) using an adaptive 172-leaf subdivision (split into 11 independent \texttt{by decide} subtrees of at most 21 leaves each) evaluated in pure-$\N$-backed signed interval arithmetic at scale $2^{32}$.
+\item \textbf{Compact remainder cover on $[2^{-11}, 17] \times [0, 15/17]$:}
+  Every point $(s,\sigma)$ escaping Cases~1--3 and $B_{\mathrm{loc}}$ satisfies $t \in [2^{-11}, 17]$, $\xi := d/t \in [0, 15/17]$, $t(1-\xi) < 2$, $t(1+\xi) > 2^{-10}$, and $(t, t\xi) \notin B_{\mathrm{loc}}$.
+  Let $\widetilde{F}(t,\xi) := \widehat{F}(t(1+\xi), t(1-\xi))$.
+  For any sub-box $[t_0, t_1] \times [\xi_0, \xi_1]$ with midpoint $(t_c, \xi_c)$ and half-widths $(\Delta t, \Delta \xi)$, the two-dimensional Mean Value Theorem (\texttt{mvt\_2d\_lower}) gives
+  \[
+    \widetilde{F}(t, \xi) \;\ge\; \widetilde{F}(t_c, \xi_c) - G_t \Delta t - G_\xi \Delta \xi,
+  \]
+  where $G_t \ge \sup |\partial_t \widetilde{F}|$ and $G_\xi \ge \sup |\partial_\xi \widetilde{F}|$ on the box.
+  We partition $[2^{-11}, 17]$ into 8 dyadic bands and certify $\widetilde{F} \ge 0$ on the entire remainder (\texttt{compact\_remainder\_pos}) with only 618 interval evaluations (62 direct evaluations, 556 MVT enclosures, and 35 analytic skip cells falling into Case~2, Case~3, or $B_{\mathrm{loc}}$), split into 47 independent \texttt{by decide} subtrees of at most 20 evaluations each.
+\end{itemize}
+
+Combining Lemmas~1 and~2 with \texttt{frankl\_of\_costa\_sadhu\_pointwise\_cert} completes the proof of Theorem~\ref{thm:main-lower}.
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:main-barrier}}{2}: Matching Universal Two-Copy Impossibility}
+\label{sec:proof-barrier}
+
+We now prove Theorem~\ref{thm:main-barrier}, showing that no combination of single-letter two-copy protocols in Liu's framework (Definition~\ref{def:liu-framework}) can exceed $\widehat{c}$.
+The proof uses two explicit finite adversarial distributions $P_1(\varepsilon)$ and $P_2$.
+
+\subsection{Adversary 1: Universal Independent-Weight Floor \texorpdfstring{$w_0 \ge \gamma / (2m)$}{w0 >= gamma / (2m)}}
+
+Fix $c \in (0,1)$, set $m := 1 - c \in (0,1)$, and let $\eta_{\min} := \min_{j \in \mathrm{Fin}\,N} \eta_j > 0$ (when $N = 0$, $w_0 = 1 \ge \gamma/(2m)$ follows immediately from evaluating~\eqref{eq:liu-criterion} at $P_1(\varepsilon)$).
+For small $\varepsilon \in (0, 2\min(m, 1-m))$, consider the 3-point distribution on $\{0, \frac{1}{2}, 1\}$:
+\[
+  P_1(\varepsilon) := \Bigl(1 - m - \frac{\varepsilon}{2}\Bigr)\delta_0 + \varepsilon\,\delta_{1/2} + \Bigl(m - \frac{\varepsilon}{2}\Bigr)\delta_1.
+\]
+Clearly $\sum_a P_1(\varepsilon)(a) v(a) = \frac{1}{2}\varepsilon + (m - \frac{\varepsilon}{2}) = m = 1 - c$, and $\sum_a P_1(\varepsilon)(a) H(v(a)) = \varepsilon \log 2$.
+For the independent term $P_1(\varepsilon) \otimes P_1(\varepsilon)$, the only pairs $(a,b)$ with $H(ab) > 0$ are $(\frac{1}{2}, 1)$, $(1, \frac{1}{2})$ (each contributing $H(1/2) = \log 2$ with probability $\varepsilon(m - \varepsilon/2)$) and $(\frac{1}{2}, \frac{1}{2})$ (contributing $H(1/4) \cdot \varepsilon^2$). Hence
+\[
+  \sum_{a,b} P_1(\varepsilon)(a) P_1(\varepsilon)(b) H(v(a)v(b))
+  = 2\varepsilon\Bigl(m - \frac{\varepsilon}{2}\Bigr)\log 2 + \varepsilon^2 H\!\Bigl(\frac{1}{4}\Bigr).
+\]
+Crucially, for \emph{every} $\eta > 0$, we construct an explicit 3-component mixture coupling $\rho_\varepsilon \in \cC_3(P_1(\varepsilon))$ satisfying $\rho_{\max}(\rho_\varepsilon) \le \eta$ whose cross-mass $\rho_\varepsilon(\frac{1}{2}, 1) = \rho_\varepsilon(1, \frac{1}{2})$ is \emph{identically zero}!
+Set $\delta := \min(\frac{1}{2}\eta, \frac{1}{2}) \in (0, \frac{1}{2}]$, choose component weights
+\[
+  \lambda_1 := 1 - 2\lambda_2, \qquad \lambda_2 = \lambda_3 := \frac{\delta}{2}\min(m, 1-m) > 0,
+\]
+and define the three conditional distributions $Q_1, Q_2, Q_3$ on $\{0, \frac{1}{2}, 1\}$ as follows:
+\begin{itemize}
+\item $Q_2$ puts all of its mass on $\{0, \frac{1}{2}\}$ (zero mass at $1$), with $Q_2(\frac{1}{2}) = \varepsilon / (2\lambda_2)$ and $Q_2(0) = 1 - \varepsilon / (2\lambda_2)$;
+\item $Q_3$ puts all of its mass on $\{0, 1\}$ (zero mass at $\frac{1}{2}$), concentrating a small perturbation of $1$-mass;
+\item $Q_1$ puts mass only on $\{0, 1\}$ (zero mass at $\frac{1}{2}$), absorbing the remaining $\{0, 1\}$-mass so that $\lambda_1 Q_1 + \lambda_2 Q_2 + \lambda_3 Q_3 = P_1(\varepsilon)$.
+\end{itemize}
+Because $Q_1(\frac{1}{2}) = Q_3(\frac{1}{2}) = 0$ and $Q_2(1) = 0$, the product mixture $\rho_\varepsilon = \sum_{r=1}^3 \lambda_r Q_r \otimes Q_r \in \cC_3(P_1(\varepsilon))$ satisfies $\rho_\varepsilon(\frac{1}{2}, 1) = \rho_\varepsilon(1, \frac{1}{2}) = 0$ identically, while $\rho_\varepsilon(\frac{1}{2}, \frac{1}{2}) = \lambda_2 (\varepsilon / (2\lambda_2))^2 = \varepsilon^2 / (4\lambda_2) = O(\varepsilon^2)$.
+Moreover, as $\varepsilon \to 0^+$, the maximal correlation of $\rho_\varepsilon$ stays strictly bounded by $\eta$ (verified algebraically in \texttt{FranklUniversalBarrier.lean} via direct quadratic-form Cauchy--Schwarz estimates on mean-zero test functions $f, g : \mathrm{Fin}\,3 \to \R$).
+Since every valid two-copy kernel satisfies $K_j(0,\cdot) = K_j(\cdot,0) = K_j(1,1) = 0$ and $K_j \le \log 2$, the only surviving term in $\sum_{a,b} \rho_\varepsilon(a,b) K_j(v(a), v(b))$ is $(\frac{1}{2}, \frac{1}{2})$, which is at most $\frac{\varepsilon^2}{4\lambda_2}\log 2 = O(\varepsilon^2)$!
+Plugging into~\eqref{eq:liu-criterion}, dividing by $\varepsilon \log 2 > 0$, and letting $\varepsilon \to 0^+$ yields
+\[
+  \gamma \;\le\; 2 m w_0, \qquad\text{i.e.,}\qquad w_0 \;\ge\; \frac{\gamma}{2m}.
+\]
+Notice that this universal floor holds for \emph{every} finite collection of valid two-copy kernels $K_j$ and \emph{every} positive maximal-correlation cap $\eta_j > 0$, without assuming any $m(P)/m$ factor or rank-$1$ product relaxation!
+
+\subsection{Adversary 2: Sharp Ceiling \texorpdfstring{$c \le \widehat{c}$}{c <= c-hat}}
+
+If $1 - c > \widehat{x}$, then $1 - c > \widehat{x} > \widehat{m}$, so $c < 1 - \widehat{m} = \widehat{c}$ immediately.
+Assume therefore that $m := 1 - c \le \widehat{x}$, so $p := m / \widehat{x} \in (0, 1]$, and consider the 2-point distribution on $\{0, \widehat{x}\}$:
+\[
+  P_2 := (1 - p)\delta_0 + p\,\delta_{\widehat{x}}.
+\]
+Its mean is $p\widehat{x} = m = 1 - c$, and the independent product coupling $\rho_j := P_2 \otimes P_2$ belongs to $\cC_3(P_2)$ with maximal correlation $0 \le \eta_j$ for every $j \in \mathrm{Fin}\,N$.
+Evaluating~\eqref{eq:liu-criterion} at $(P_2, P_2 \otimes P_2)$:
+\begin{itemize}
+\item $\sum_a P_2(a) H(v(a)) = p H(\widehat{x})$;
+\item $\sum_{a,b} P_2(a) P_2(b) H(v(a)v(b)) = p^2 H(\widehat{x}^2)$;
+\item for every valid kernel $K_j$, $K_j(0,0) = K_j(0,\widehat{x}) = K_j(\widehat{x},0) = 0$ and $K_j(\widehat{x},\widehat{x}) \le \log 2$, so $\sum_{a,b} P_2(a) P_2(b) K_j(v(a),v(b)) \le p^2 \log 2$.
+\end{itemize}
+Summing with weights $w_0 + \sum_{j=1}^N w_j = 1$ yields
+\[
+  \gamma\, p H(\widehat{x})
+  \;\le\;
+  p^2\bigl(w_0 H(\widehat{x}^2) + (1 - w_0)\log 2\bigr).
+\]
+Multiplying by $\widehat{x} / p > 0$ and substituting $p\widehat{x} = m$,
+\[
+  \gamma\, \widehat{x} H(\widehat{x})
+  \;\le\;
+  m\log 2 - (m w_0)\bigl(\log 2 - H(\widehat{x}^2)\bigr).
+\]
+Now substitute Adversary~1's universal floor $m w_0 \ge \gamma / 2$ (and $\log 2 - H(\widehat{x}^2) \ge 0$):
+\[
+  \gamma\, \widehat{x} H(\widehat{x})
+  \;\le\;
+  m\log 2 - \frac{\gamma}{2}\bigl(\log 2 - H(\widehat{x}^2)\bigr).
+\]
+Rearranging gives
+\[
+  \gamma\Bigl(\frac{1}{2}\log 2 + \widehat{x} H(\widehat{x}) - \frac{1}{2}H(\widehat{x}^2)\Bigr)
+  \;=\; \gamma\, \widehat{m}\log 2
+  \;\le\; m\log 2,
+\]
+whence $\gamma \widehat{m} \le m = 1 - c$.
+For $\gamma \ge 1$ this forces $1 - c \ge \widehat{m}$, i.e., $c \le \widehat{c}$; for $\gamma > 1$ (the exact hypothesis of Liu's Proposition~2.2) it forces $c < \widehat{c}$.
+This completes the proof of Theorem~\ref{thm:main-barrier}.
+
+\begin{remark}[Why Proposition~7.2 of~\cite{costa-sadhu} gave $0.400361$ while the true ceiling is $\widehat{c}$]
+Proposition~7.2 of Costa and Sadhu~\cite{costa-sadhu} tested only Dirac point masses $P = \delta_x$, which cannot see the $P_2 = (1-p)\delta_0 + p\delta_{\widehat{x}}$ dilution factor $p = m/\widehat{x}$ and thus produced the weaker ceiling $1 - x_c \approx 0.400361$.
+Conversely, Theorem~7.1 of~\cite{costa-sadhu} obtained $\widehat{c}$ only under two structural relaxations: the multiplicative factor $m(P)/m$ on the right-hand side and the rank-$1$ product relaxation $K(x,y) \ge \psi(x)\psi(y)$ with $\psi(1)=0$.
+Theorem~\ref{thm:main-barrier} shows that \emph{neither} relaxation was the true bottleneck: the 3-point coupling $P_1(\varepsilon)$ inside $\cC_3 \cap \{\rho_{\max} \le \eta_j\}$ automatically enforces $w_0 \ge \gamma/(2m)$ for \emph{every} valid two-copy kernel (even kernels with $K_j(x,1) > 0$, because $\rho_\varepsilon$ puts zero mass on $(\frac{1}{2}, 1)$!), locking the entire single-letter two-copy $\cC_3$ / maximal-correlation framework at $\widehat{c}$.
+\end{remark}
+
+\section{Lean 4 Formalization Architecture and Kernel Audit}
+\label{sec:lean}
+
+Both Theorem~\ref{thm:main-lower} and Theorem~\ref{thm:main-barrier} are formalized and verified in Lean~4 (\texttt{v4.34.1}) against upstream Mathlib (\texttt{rev d13f23b723b8}) with \texttt{set\_option autoImplicit false} throughout.
+No \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{partial}, or \texttt{opaque} declarations appear anywhere in the codebase.
+Every numerical bound is checked purely inside Lean's kernel via \texttt{by decide} on structural pure-$\N$ interval arithmetic (at scale $2^{68}$ for the 16-digit critical constants and scale $2^{32}$ for the 1D, Hessian, and 2D MVT trees).
+
+\begin{table}[ht]
+\centering
+\caption{Standalone Lean~4 (\texttt{v4.34.1}, Mathlib) verification summary and cryptographic SHA-256 digests.}
+\label{tab:lean-audit}
+\small
+\begin{tabular}{@{}lrrll@{}}
+\hline
+File (\texttt{Lean/}) & Lines & Kernel Time & Exported Axioms & SHA-256 (prefix) \\
+\hline
+\texttt{FranklExactRecord.lean} & 11,288 & 190.3s & \texttt{[propext, Classical.choice, Quot.sound]} & \texttt{f5e19fcbc759f6b9} \\
+\texttt{FranklUniversalBarrier.lean} & 1,477 & 74.1s & \texttt{[propext, Classical.choice, Quot.sound]} & \texttt{e90cac98846068b1} \\
+\hline
+\texttt{FranklIntervalCert.lean} & 5,573 & 216.3s & \texttt{[propext, Classical.choice, Quot.sound]} & \texttt{b0bc536de5843214} \\
+\texttt{FranklExactCalculus.lean} & 2,023 & 37.4s & \texttt{[propext, Classical.choice, Quot.sound]} & \texttt{a60adac84a086a75} \\
+\texttt{FranklEntropySpine.lean} & 3,387 & 45.5s & \texttt{[propext, Classical.choice, Quot.sound]} & \texttt{0ace96cc3cd83757} \\
+\hline
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:lean-symbols} records the exact correspondence between the theorems in this paper and the kernel-checked Lean~4 declarations.
+In \texttt{FranklExactRecord.lean}, all five exported theorems (\texttt{c\_hat\_bounds}, \texttt{c\_hat\_gt\_costa\_sadhu\_2026}, \texttt{frankl\_exact\_c\_hat\_bound}, \texttt{frankl\_beats\_costa\_sadhu\_2026}, \texttt{frankl\_golden\_ratio\_bound}) and in \texttt{FranklUniversalBarrier.lean}, all five exported theorems (\texttt{c\_hat\_bounds}, \texttt{c\_hat\_gt\_costa\_sadhu\_2026}, \texttt{adversary1\_w0\_floor}, \texttt{universal\_2copy\_liu\_barrier}, \texttt{universal\_2copy\_liu\_barrier\_strict}) are explicitly audited with \texttt{\#print axioms}, and every single one depends exclusively on \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\begin{table}[ht]
+\centering
+\caption{Symbol-for-symbol correspondence between manuscript results and verified Lean~4 declarations.}
+\label{tab:lean-symbols}
+\small
+\begin{tabular}{@{}ll@{}}
+\hline
+Manuscript Result & Verified Lean~4 Declaration \\
+\hline
+Exact 16-digit enclosure of $\widehat{c}$ & \texttt{Frankl328.c\_hat\_bounds} \\
+Strict beat over~\cite{costa-sadhu} ($0.3828852549667978$) & \texttt{Frankl328.c\_hat\_gt\_costa\_sadhu\_2026} \\
+Theorem~\ref{thm:main-lower} ($c_{\mathrm{UC}} \ge \widehat{c}$, zero slack) & \texttt{Frankl328.frankl\_exact\_c\_hat\_bound} \\
+Explicit decimal corollary ($3828852599667977/10^{16}$) & \texttt{Frankl328.frankl\_beats\_costa\_sadhu\_2026} \\
+Golden-ratio milestone $(3-\sqrt{5})/2$ & \texttt{Frankl328.frankl\_golden\_ratio\_bound} \\
+Theorem~\ref{thm:main-barrier}(1) ($w_0 \ge \gamma / (2(1-c))$) & \texttt{Frankl328Barrier.adversary1\_w0\_floor} \\
+Theorem~\ref{thm:main-barrier}(2) ($c \le \widehat{c}$ for $\gamma \ge 1$) & \texttt{Frankl328Barrier.universal\_2copy\_liu\_barrier} \\
+Theorem~\ref{thm:main-barrier}(3) ($c < \widehat{c}$ for $\gamma > 1$) & \texttt{Frankl328Barrier.universal\_2copy\_liu\_barrier\_strict} \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Discussion: What Escapes the Single-Letter Two-Copy Barrier}
+\label{sec:discussion}
+
+Theorems~\ref{thm:main-lower} and~\ref{thm:main-barrier} completely close the single-letter two-copy $\cC_3$ / maximal-correlation chapter of the entropy approach to Frankl's conjecture: any further improvement beyond $\widehat{c} = 0.38288525996679779655\ldots$ must leave the hypothesis class of Theorem~\ref{thm:main-barrier}.
+Three structural mechanisms lie outside that class:
+\begin{enumerate}
+\item \textbf{Tighter coupling classes strictly inside $\cC_3(P) \cap \{\rho_{\max} \le \eta\}$:}
+  Adversary~1 relies on the fact that $\cC_3(P_1(\varepsilon)) \cap \{\rho_{\max} \le \eta\}$ contains a 3-component mixture with $\rho_\varepsilon(\frac{1}{2}, 1) = 0$.
+  A coupling protocol that enforces a genuinely stronger joint constraint on the induced prefix distribution---forcing $\rho(\frac{1}{2}, 1) = \Omega(\varepsilon)$ rather than $0$---would break the $w_0 \ge \gamma/(2m)$ floor.
+  Notice that even if $w_0$ were lowered all the way to $0$, Adversary~2 alone ($P_2 \otimes P_2 \in \cC_3(P_2)$) still imposes the absolute two-copy single-letter ceiling
+  \[
+    c \;\le\; 1 - \max_{x \in [0,1]}\frac{x H(x)}{\log 2} \;=\; 0.38305135658682558250\ldots
+  \]
+  (attained at $x \approx 0.70350608$), because every valid two-copy kernel satisfies $K(x,0) = K(0,x) = 0$ and $K(x,x) \le \log 2$.
+\item \textbf{Multi-copy ($k \ge 3$) protocols:}
+  For $k$-copy independent unions on $P_1(\varepsilon)$, the linear coefficient in $\varepsilon \log 2$ is $k m^{k-1}$ ($k=2$: $1.2342$; $k=3$: $1.1425$; $k=4$: $0.9401 < 1$), while on $P_2$ the factor $p^k \log 2$ decays geometrically in $p = m/\widehat{x} \approx 0.893$.
+  Hence naively increasing $k$ under i.i.d.\ uniform sampling worsens both adversaries; overcoming $\widehat{c}$ with $k \ge 3$ copies requires non-uniformly tilted or correlated multi-copy distributions (cf.\ Sawin~\cite{sawin} and Cambie~\cite{cambie}).
+\item \textbf{Multi-coordinate (non-single-letter) entropy inequalities:}
+  Coordinate-by-coordinate tensorization discards global correlations across coordinates of $\cF$ (such as the union-closed structure of the support lattice beyond pairwise prefix conditioning).
+  Breaking past $0.383051\ldots$---and ultimately reaching $\frac{1}{2}$---will require genuinely multi-coordinate or non-entropic structural arguments.
+\end{enumerate}
+
+\paragraph{Code Availability.}
+All Lean~4 proofs and SHA-256 checksums are publicly archived at \url{https://github.com/EmbarkBlue/math} (directory \texttt{frankl-union-closed/}).
+
+\begin{thebibliography}{99}
+
+\bibitem{ahs}
+R.~Alweiss, B.~Huang, and M.~Sellke,
+\emph{Improved Lower Bound for Frankl's Union-Closed Sets Conjecture},
+Electron. J. Combin. \textbf{31} (2024), no.~3, Paper P3.35.
+DOI: 10.37236/12232.
+
+\bibitem{bruhn-schaudt}
+H.~Bruhn and O.~Schaudt,
+\emph{The Journey of the Union-Closed Sets Conjecture},
+Graphs Combin. \textbf{31} (2015), 2043--2074.
+DOI: 10.1007/s00373-014-1515-0.
+
+\bibitem{cambie}
+S.~Cambie,
+\emph{Better bounds for the union-closed sets conjecture using the entropy approach},
+arXiv:2212.12500v2, 2025.
+
+\bibitem{chase-lovett}
+Z.~Chase and S.~Lovett,
+\emph{Approximate union closed conjecture},
+arXiv:2211.11689, 2022.
+
+\bibitem{costa-sadhu}
+S.~Costa and A.~Sadhu,
+\emph{Beyond Liu's $0.382709$ threshold for the union-closed sets conjecture},
+arXiv:2610.02295, October 2026.
+
+\bibitem{eriksson}
+L.~Eriksson,
+\emph{The Exact Universal $C_3$ Barrier, All-$k$-Copy Symmetric-Marginal Wall, and Non-Degeneracy Escape Phase Transition for Frankl's Union-Closed Sets Conjecture},
+AI Research Repository \texttt{ARR-2026-2BGYGXV08Q9WW940}, December 6, 2026.
+
+\bibitem{gilmer}
+J.~Gilmer,
+\emph{A constant lower bound for the union-closed sets conjecture},
+arXiv:2211.09055, 2022.
+
+\bibitem{liu}
+J.~Liu,
+\emph{Improving the Lower Bound for the Union-closed Sets Conjecture via Conditionally IID Coupling},
+arXiv:2306.08824, 2023; Proc. 58th Annual Conference on Information Sciences and Systems (CISS), 2024.
+DOI: 10.1109/CISS59072.2024.10480167.
+
+\bibitem{sawin}
+W.~Sawin,
+\emph{An improved lower bound for the union-closed set conjecture},
+arXiv:2211.11504, 2022.
+
+\bibitem{yu}
+L.~Yu,
+\emph{Dimension-Free Bounds for the Union-Closed Sets Conjecture},
+Entropy \textbf{25} (2023), no.~5, Article~767.
+DOI: 10.3390/e25050767.
+
+\end{thebibliography}
+
+\end{document}

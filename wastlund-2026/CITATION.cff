@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+title: "Machine-Checked Zero-Free Disk Theorems and Exact Structural Obstructions for Wastlund's Random Assignment MGF (k = 4, k = 5, and All k)"
+message: "If you use this preprint, Lean 4 formalization, or computational obstruction verification script, please cite it as below."
+type: software
+authors:
+  - family-names: "Blue"
+    given-names: "Joey"
+    affiliation: "EmbarkBlue"
+version: "1.0.0"
+date-released: "2026-12-08"
+keywords:
+  - random assignment problem
+  - moment generating function
+  - zero-free region
+  - cumulant positivity
+  - infinite divisibility
+  - Lean 4
+  - Mathlib
+  - formal verification
+license: "MIT"
+repository-code: "https://github.com/EmbarkBlue/math"
+references:
+  - type: article
+    title: "Moment generating functions in combinatorial optimization: Bipartite matching"
+    authors:
+      - family-names: "Wastlund"
+        given-names: "Johan"
+    identifiers:
+      - type: other
+        value: "arXiv:2602.07563"
+    year: 2026
