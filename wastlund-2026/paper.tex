@@ -8,6 +8,12 @@
 \usepackage{array}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Zero-Free Disk Theorems and Structural Obstructions for Wastlund's Random Assignment Moment Generating Function},
+  pdfauthor={Joey Blue},
+  pdfsubject={Random Assignment Problem, Moment Generating Functions, Zero-Free Regions, Lean 4},
+  pdfcreator={LaTeX with hyperref}
+}
 
 \newcommand{\coloneqq}{\mathrel{\mathop:}=}
 \emergencystretch=2em
@@ -36,12 +42,12 @@
 \newcommand{\ImPart}{\operatorname{Im}}
 \newcommand{\code}[1]{\ifmmode\text{\small\texttt{\detokenize{#1}}}\else{\small\nolinkurl{#1}}\fi}
 
-\title{\textbf{Machine-Checked Zero-Free Disk Theorems and Exact Structural Obstructions for W\"astlund's Random Assignment MGF ($k = 4$, $k = 5$, and All $k$)}}
+\title{\textbf{Zero-Free Disk Theorems and Structural Obstructions for W\"astlund's Random Assignment Moment Generating Function}}
 
 \author{Joey Blue\\
 \small EmbarkBlue}
 
-\date{December 8, 2026}
+\date{December 16, 2026}
 
 \begin{document}
 \maketitle
@@ -51,8 +57,8 @@ Let $C_{k,m,n}$ denote the minimum weight of a $k$-matching in the complete bipa
 
 In this paper we present four contributions, accompanied by $5{,}546$ lines of standalone machine-checked Lean~4 / Mathlib proofs (zero \code{sorry}, zero warnings, standard axioms \code{[propext, Classical.choice, Quot.sound]} only) and a reproducible high-precision verification script:
 \begin{enumerate}
-  \item \textbf{Unconditional full-disk theorem for $k = 4$:} For all integers $m, n \ge 4$, $F_{4,m,n}(z) \neq 0$ on $|z| < mn/4$, and its reduced degree-$6$ numerator $P_4(m,n,z)$ is nonvanishing on the closed disk $|z| \le mn/4$.
-  \item \textbf{Unconditional full-disk theorem for $k = 5$:} For all integers $m, n \ge 5$, $F_{5,m,n}(z) \neq 0$ on $|z| < mn/5$. This overcomes the first breakdown of naive Janson--Rouch\'e approximation ($\sup_{|z|=5} |P_5/J_5 - 1| \approx 1.0465 > 1$ at $(5,5,5)$) via a zero-gap four-region partition of $\{(m,n) : m,n \ge 5\}$ combining an $8$-term symmetric factor-basis identity ($121$-term all-positive shifted bivariate polynomial for $m,n \ge 6$), an $11$-term all-positive univariate polynomial for $m=5, n \ge 7$, and certified degree-$10$ Gaussian-rational factorizations on $|z| \le 5$ and $|z| \le 6$ for $(5,5)$ and $(5,6)/(6,5)$.
+  \item \textbf{Unconditional full-disk theorem for $k = 4$:} For all integers $m, n \ge 4$, $F_{4,m,n}(z) \neq 0$ on $|z| < mn/4$, and its degree-$6$ numerator polynomial $P_4(m,n,z)$ is nonvanishing on the closed disk $|z| \le mn/4$.
+  \item \textbf{Unconditional full-disk theorem for $k = 5$:} For all integers $m, n \ge 5$, $F_{5,m,n}(z) \neq 0$ on $|z| < mn/5$. This overcomes the first breakdown of naive Janson--Rouch\'e approximation ($\sup_{|z|=5} |P_5/J_5 - 1| \approx 1.0523 > 1$ at $(5,5,5)$) via a zero-gap four-region partition of $\{(m,n) : m,n \ge 5\}$ combining an $8$-term symmetric factor-basis identity ($121$-term all-positive shifted bivariate polynomial for $m,n \ge 6$), an $11$-term all-positive univariate polynomial for $m=5, n \ge 7$, and certified degree-$10$ Gaussian-rational factorizations on $|z| \le 5$ and $|z| \le 6$ for $(5,5)$ and $(5,6)/(6,5)$.
   \item \textbf{Unconditional all-$k$ theorems:} For every $1 \le k \le \min(m,n)$, we prove in Lean~4 full-radius positive real-axis nonvanishing ($F_{k,m,n}(t) \ge 1$ on $[0, mn/k)$), a purely algebraic complex-to-real majorization $|F_{k,m,n}(z) - 1| \le F_{k,m,n}(|z|) - 1$ on $|z| < mn/k$, the exact Basel double-sum identity $\sum_{i=1}^k \frac{1}{i}\sum_{r=0}^{i-1}\frac{1}{k-r} = \sum_{j=1}^k \frac{1}{j^2}$, and an unconditional all-$k$ complex zero-free disk $|z| \le \frac{mn}{5k^2}$.
   \item \textbf{Exact structural obstruction map and $130$-digit scaling through $k = 25$:} We establish that infinite divisibility of $C_{k,k,k}$ holds for $k \le 8$ and fails at $k = 9$ (negative L\'evy density at $t = 2.275$), that unshifted Hurwitz/Lee--Yang right-half-plane stability and Laplace nonvanishing fail at $k = 18$ via a $130$-digit zero at $z/18 \approx -0.06584614 + 2.70646405i$ ($|F_{18,18,18}(z)| < 10^{-100}$), and that the $13 \times 13$ Stieltjes Hankel minor of the cumulants turns negative at $k = 18$ ($\det H_{13} \approx -4.4233 \times 10^{-105} < 0$) even while all $100$ tested cumulants remain strictly positive. We also rule out row-decoupled polydisk stability, M\"obius step-ratio cones, horizontal cumulant increments (exact rational failure $-8154280507/9227446944279201$ at $(3,3,3)$, $p=8$), renewal positivity ($-7/16$ at $k=2, p=2$), Kaluza log-convexity, and S-fraction positivity, while isolating the surviving inductive core that exhibits zero violations through $k = 18$ and zero Conjecture~11 counterexamples through $k = 25$.
 \end{enumerate}
@@ -117,7 +123,7 @@ We advance both the positive theory and the obstruction theory of Conjectures~10
   \item \textbf{Section~\ref{sec:lean}} documents the complete Lean~4 / Mathlib formalization and axiom audit.
 \end{itemize}
 
-All four Lean~4 files define \code{ghostTriangularStepEval}, \code{ghostTriangularEval}, and \code{mgfEval} identically to \cite{DeepMind2026} and re-verify \eqref{eq:f333} as \code{mgfEval_three_three_three_eq}.
+All four Lean~4 files define \code{ghostTriangularStepEval}, \code{ghostTriangularEval}, and \code{mgfEval} identically to \cite{DeepMind2026}; three of the four files (\code{arxiv_2602_07563_k4_zero_free.lean}, \code{wastlund_all_k_zero_free.lean}, and \code{wastlund_k5_full_zero_free.lean}) re-verify \eqref{eq:f333} as \code{mgfEval_three_three_three_eq}, while the standalone diagonal file \code{wastlund_k5_diag_zero_free.lean} verifies the exact $(5,5,5)$ identity \code{mgfEval_five_five_five_eq} directly.
 
 % ===========================================================================
 \section{Unconditional Full-Disk Theorem for \texorpdfstring{$k = 4$}{k = 4}}
@@ -130,7 +136,7 @@ For all integers $m, n \ge 4$ and all $z \in \C$ with $|z| < mn/4$,
 \[
   F_{4,m,n}(z) \;\neq\; 0.
 \]
-Moreover, writing $F_{4,m,n}(z) = \frac{m(m-1)(m-2)(m-3)\,n(n-1)(n-2)(n-3)\,P_4(m,n,z)}{Q_4(m,n,z)}$ in reduced form, the degree-$6$ numerator polynomial $P_4(m,n,z)$ satisfies $P_4(m,n,z) = P_4(n,m,z)$ and $P_4(m,n,z) \neq 0$ on the \emph{closed} disk $|z| \le mn/4$ (\code{P4_eval_ne_zero_all}).
+Moreover, writing $F_{4,m,n}(z) = \frac{m(m-1)(m-2)(m-3)\,n(n-1)(n-2)(n-3)\,P_4(m,n,z)}{Q_4(m,n,z)}$ as an explicit polynomial quotient (\code{mgfEval_four_eq}), the degree-$6$ numerator polynomial $P_4(m,n,z)$ satisfies $P_4(m,n,z) = P_4(n,m,z)$ and $P_4(m,n,z) \neq 0$ on the \emph{closed} disk $|z| \le mn/4$ (\code{P4_eval_ne_zero_all}).
 \end{theorem}
 
 \subsection{Division-Free Clearing and Exact Rational Identity}
@@ -169,20 +175,33 @@ This yields a complete, zero-gap partition of $\{(m,n) \in \N^2 : m \ge 4,\, n \
 \label{sec:k5}
 % ===========================================================================
 
-At $k = 5$, a genuine qualitative phase transition occurs in the naive Janson--Rouch\'e heuristic: the maximum relative deviation $\sup_{|z| = mn/k} |P_k / J_k - 1|$ on the boundary circle crosses $1$ for the first time at $(k,m,n) = (5,5,5)$, as shown in Table~\ref{tab:janson-k5}.
+To quantify the Janson--Rouch\'e heuristic for general $1 \le k \le \min(m,n)$, define the normalized pole denominator of degree $\binom{k+1}{2}$,
+\[
+  Q_k^{\mathrm{norm}}(m,n,z) \;\coloneqq\; \prod_{\substack{a,b \ge 0 \\ a+b \le k-1}} \left(1 - \frac{k - a - b}{(m-a)(n-b)}\, z\right),
+\]
+the normalized numerator polynomial $\widetilde{P}_k(m,n,z) \coloneqq F_{k,m,n}(z)\, Q_k^{\mathrm{norm}}(m,n,z)$ of degree $\binom{k}{2}$ (with $\widetilde{P}_k(m,n,0) = 1$), and the corresponding Janson linear-factor approximation of degree $\binom{k}{2}$,
+\begin{equation}
+\label{eq:janson-def}
+  J_k(m,n,z) \;\coloneqq\; \prod_{\substack{a,b \ge 0 \\ a+b \le k-2}} \left(1 - \frac{k - 1 - a - b}{(m-a)(n-b)}\, z\right).
+\end{equation}
+Multiplying both $\widetilde{P}_k$ and $J_k$ by $\prod_{a+b \le k-2}(m-a)(n-b)$ recovers the unnormalized integer-coefficient numerator $P_k(m,n,z)$ and the product of the $\binom{k}{2}$ symmetric linear Janson factors
+\[
+  L_{a,b}(m,n,z) \;\coloneqq\; (m-a)(n-b) - (k - 1 - a - b) z \qquad (a, b \ge 0,\; a + b \le k - 2),
+\]
+leaving the ratio $P_k/J_k \coloneqq \widetilde{P}_k / J_k$ scale-invariant. At $k = 5$, a genuine qualitative phase transition occurs: the maximum relative deviation $\sup_{|z| = mn/k} |P_k / J_k - 1|$ on the boundary circle $|z| = mn/k$ crosses $1$ for the first time at $(k,m,n) = (5,5,5)$, as shown in Table~\ref{tab:janson-k5}.
 
 \begin{table}[ht]
 \centering
-\caption{Janson--Rouch\'e relative error $\sup_{|z| = mn/k} |P_k(m,n,z)/J_k(m,n,z) - 1|$ along the diagonal ($k=3,\dots,10$) and across the $k = 5$ parameter grid. The sole $k = 5$ obstruction is $(5,5,5)$ ($1.0465 > 1$).}
+\caption{Exact boundary Janson--Rouch\'e relative error $\sup_{|z| = mn/k} |P_k(m,n,z)/J_k(m,n,z) - 1|$ along the diagonal ($k=3,\dots,10$) and across the $k = 5$ parameter grid. At $(3,3,3)$ and $(4,4,4)$ the exact rational suprema are $1/3$ and $7/10$ (attained at $z = mn/k$); for $(5,5,5)$, $(6,6,6)$, $(8,8,8)$, $(10,10,10)$, and $(5,5,6)$ the supremum is attained at an off-axis angle on $|z| = mn/k$. The sole $k = 5$ obstruction is $(5,5,5)$ ($1.0523 > 1$).}
 \label{tab:janson-k5}
 \small
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
 Diagonal $(k,k,k)$ & $k=3$ & $k=4$ & $k=5$ & $k=6$ & $k=8$ & $k=10$ \\
-$\sup |P_k/J_k - 1|$ & $0.3313$ & $0.6966$ & $\mathbf{1.0465}$ & $1.5109$ & $2.8065$ & $4.8200$ \\
+$\sup |P_k/J_k - 1|$ & $0.3333$ & $0.7000$ & $\mathbf{1.0523}$ & $1.5194$ & $2.8261$ & $4.8587$ \\
 \midrule
 $k=5$ grid $(5,m,n)$ & $(5,5,5)$ & $(5,5,6)$ & $(5,5,7)$ & $(5,6,6)$ & $(5,6,7)$ & $(5,8,8)$ \\
-$\sup |P_5/J_5 - 1|$ & $\mathbf{1.0465}$ & $0.7791$ & $0.6589$ & $0.6087$ & $0.5019$ & $0.2830$ \\
+$\sup |P_5/J_5 - 1|$ & $\mathbf{1.0523}$ & $0.7828$ & $0.6620$ & $0.6118$ & $0.5047$ & $0.2849$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -199,15 +218,19 @@ Equivalently, writing
 \[
   F_{5,m,n}(z) \;=\; \frac{\bigl(\prod_{r=0}^4 (m-r)\bigr)\bigl(\prod_{s=1}^5 (n-5+s)\bigr)\, P_5(m,n,z)}{Q_5(m,n,z)}
 \]
-in reduced form (\code{mgfEval_five_eq}), the reduced degree-$10$ numerator $P_5(m,n,z)$ satisfies $P_5(m,n,z) = P_5(n,m,z)$ (\code{P5_eval_symm}) and $P_5(m,n,z) \neq 0$ on the closed disk $|z| \le mn/5$ (\code{P5_eval_ne_zero_all}).
+as an explicit polynomial quotient (\code{mgfEval_five_eq}), the degree-$10$ numerator polynomial $P_5(m,n,z)$ satisfies $P_5(m,n,z) = P_5(n,m,z)$ (\code{P5_eval_symm}) and $P_5(m,n,z) \neq 0$ on the closed disk $|z| \le mn/5$ (\code{P5_eval_ne_zero_all}).
 \end{theorem}
 
 \subsection{Zero-Gap Four-Region Proof Architecture}
-For $k = 5$, the reduced numerator $P_5(m,n,z)$ has degree $10$ in $z$ and total degree $20$ in $(m,n)$. Our formalization \code{Lean/wastlund_k5_full_zero_free.lean} ($3{,}043$ lines) establishes Theorem~\ref{thm:k5} via an exhaustive four-region partition of $\{(m,n) \in \N^2 : m \ge 5,\, n \ge 5\}$:
+For $k = 5$, the numerator polynomial $P_5(m,n,z)$ has degree $10$ in $z$ and total degree $20$ in $(m,n)$. Our formalization \code{Lean/wastlund_k5_full_zero_free.lean} ($3{,}043$ lines) establishes Theorem~\ref{thm:k5} via an exhaustive four-region partition of $\{(m,n) \in \N^2 : m \ge 5,\, n \ge 5\}$:
 
 \begin{enumerate}
   \item \textbf{Region~1 — Symmetric bulk ($m \ge 6, n \ge 6$):}
-  We introduce the $10$ linear Janson factors $L_{i,j} = (m-j)(n-5+i) - (i-j)z$ for $1 \le i \le 4, 0 \le j < i$ (shifted to the canonical pole-free factors of degree $10$) and decompose $P_5(m,n,z)$ into the leading $10$-factor product minus $z^2$ times an $8$-term symmetric factor-basis remainder. After bounding each factor from below on $|z| \le mn/5$ and clearing denominators, the Rouch\'e positivity gap in shifted coordinates $a = m - 6 \ge 0$, $b = n - 6 \ge 0$ expands into a $121$-term bivariate polynomial whose coefficients are all strictly positive (\code{P5_eval_ne_zero_ge_six}).
+  We introduce the $10$ symmetric linear Janson factors
+  \[
+    L_{a,b}(m,n,z) \;=\; (m-a)(n-b) - (4 - a - b) z \qquad (a, b \ge 0,\; a + b \le 3),
+  \]
+  and decompose $93312\, P_5(m,n,z)$ into $93312 \prod_{a+b \le 3} L_{a,b}(m,n,z)$ minus $z^2$ times an $8$-term symmetric factor-basis remainder. After bounding each factor from below on $|z| \le mn/5$ and clearing denominators, the Rouch\'e positivity gap in shifted coordinates $a = m - 6 \ge 0$, $b = n - 6 \ge 0$ expands into a $121$-term bivariate polynomial whose coefficients are all strictly positive (\code{P5_eval_ne_zero_ge_six}).
 
   \item \textbf{Region~2 — Boundary rays ($m = 5, n \ge 7$ and $n = 5, m \ge 7$):}
   Specializing $m = 5$ and shifting $t = n - 7 \ge 0$ reduces the Rouch\'e gap to an $11$-term univariate polynomial in $t$ with strictly positive coefficients (\code{P5_eval_ne_zero_five_ge_seven}). The symmetric ray $n = 5, m \ge 7$ follows immediately from \code{P5_eval_symm}.
@@ -243,7 +266,7 @@ Let $k, m, n \in \N$ satisfy $1 \le k \le m$ and $k \le n$.
   \item \textbf{Full-radius positive real-axis nonvanishing} (\code{mgfEvalReal_ge_one_all_k}, \code{mgfEval_ofReal_ne_zero_all_k}):
   For every real $t \in [0, mn/k)$, the real triangular evaluation satisfies $F_{k,m,n}(t) \ge 1 > 0$; in particular, $F_{k,m,n}(t) \neq 0$ on the entire conjectured positive real interval $[0, mn/k)$.
 
-  \item \textbf{Algebraic complex-to-real majorization} (\code{norm_mgfEval_sub_one_le_all_k}, \code{mgfEval_ne_zero_of_real_lt_two}):
+  \item \textbf{Algebraic complex-to-real majorization} (\code{norm_mgfEval_sub_one_le_all_k},\\ \code{mgfEval_ne_zero_of_real_lt_two}):
   For every $z \in \C$ with $|z| < mn/k$,
   \begin{equation}
   \label{eq:majorization}
@@ -279,13 +302,18 @@ For (b), the elementary complex estimates
 
 For (c), induction on $k$ uses the telescoping identity $H_{\mathrm{shift}}(k+1, i) - H_{\mathrm{shift}}(k, i) = \frac{1}{k+1} - \frac{1}{k+1-i}$ ($1 \le i \le k$) together with partial fractions $\frac{1}{i(k+1-i)} = \frac{1}{k+1}(\frac{1}{i} + \frac{1}{k+1-i})$ to cancel all cross-terms in five lines.
 
-For (d), the case $k = 1$ is exact ($F_{1,m,n}(z) = (1 - z/(mn))^{-1}$, \code{isZeroFreeOnMainDisk_one}). For $k \ge 2$ and $0 \le r \le \frac{mn}{5k^2}$, we bound the row-by-row diagonal growth of $u_{i,i}(r)$ using the exact shifted harmonic ratio $H_{\mathrm{shift}}(m, i)$ at $z = 0$ and a pole-dominance multiplier, obtaining
+For (d), the case $k = 1$ is exact ($F_{1,m,n}(z) = (1 - z/(mn))^{-1}$, \code{isZeroFreeOnMainDisk_one}). For $k \ge 2$ and $0 \le r \le \frac{mn}{5k^2}$, set $u \coloneqq kr/(mn) \le \frac{1}{5k} \le \frac{1}{10}$, define the uniform pole multiplier $\eta \coloneqq (1 - u)^{-1} \le \frac{10}{9}$, and define the per-row step parameters $a_i \coloneqq r\, H_{\mathrm{shift}}(m, i) / (n - k + i) = r\, H_{\mathrm{shift}}(m, i) / N_{i-1}$ ($1 \le i \le k$), which satisfy $a_i \le \frac{3}{20}$ and hence $\eta a_i \le \frac{1}{6}$. Row-by-row induction on $(i,j)$ using the harmonic ratio bound at $z = 0$ establishes $u_{i,j}(r) \le B_i\, u^0_{i,j}$ where $B_i \coloneqq \prod_{\ell=1}^i \frac{\eta}{1 - \eta a_\ell}$. Applying $(1 - x)^{-1} \le \exp(x/(1 - M))$ ($0 \le x \le M < 1$) to $x = u \le \frac{1}{10}$ (giving $\eta^k \le \exp(\frac{10}{9}ku) \le e^{2/9}$) and to $x = \eta a_i \le \frac{1}{6}$ (with $\frac{\eta}{5/6} \le \frac{4}{3}$ and $\sum_{i=1}^k a_i \le \frac{1}{5}\sum_{j=1}^k j^{-2}$ via part~(c)) yields the majorant chain (\code{mgfEvalReal_lt_two_of_scaled_radius})
+\begin{align*}
+  F_{k,m,n}(r) \;\le\; B_k &\;=\; \prod_{i=1}^k \frac{\eta}{1 - \eta a_i}
+  \;=\; \eta^k \prod_{i=1}^k (1 - \eta a_i)^{-1} \\
+  &\;\le\; e^{2/9} \cdot \exp\!\left(\frac{4}{15} \sum_{j=1}^k \frac{1}{j^2}\right)
+  \;\le\; e^{2/9 + 4/9} \;=\; e^{2/3} \;<\; 2,
+\end{align*}
+where $\sum_{j=1}^k j^{-2} \le 5/3$ (\code{sum_inv_sq_le_five_thirds}) is proved elementarily by direct evaluation for $k < 5$ and by keeping the first five terms and telescoping $1/j^2 \le 1/(j(j-1))$ for $j \ge 6$:
 \[
-  F_{k,m,n}(r) \;\le\; \prod_{i=1}^k \left(1 + \frac{H_{\mathrm{shift}}(k,i)}{i} \cdot \frac{2}{5}\right)
-  \;\le\; \exp\!\left(\frac{2}{5} \sum_{j=1}^k \frac{1}{j^2}\right)
-  \;<\; \exp\!\left(\frac{2}{5} \cdot \frac{5}{3}\right) \;=\; e^{2/3} \;<\; 2,
+  \sum_{j=1}^k \frac{1}{j^2} \;\le\; 1 + \frac{1}{4} + \frac{1}{9} + \frac{1}{16} + \frac{1}{25} + \frac{1}{5} - \frac{1}{k} \;=\; \frac{5989}{3600} - \frac{1}{k} \;<\; \frac{6000}{3600} \;=\; \frac{5}{3}.
 \]
-where $\sum_{j=1}^k j^{-2} \le 5/3$ (for $k \le 2$ by arithmetic, and in general $\sum_{j=1}^k j^{-2} < \pi^2/6 < 5/3$ proved elementarily via telescoping $1/j^2 \le 1/(j(j-1))$ for $j \ge 4$ after keeping the first three terms $1 + 1/4 + 1/9 + 1/3 = 61/36$—and with the exact constant factor in the Lean proof yielding $F_{k,m,n}(r) \le e^{2/3} \approx 1.9477 < 2$, \code{mgfEvalReal_lt_two_of_scaled_radius}). Applying part~(b) completes the proof.
+Applying part~(b) completes the proof.
 \end{proof}
 
 \begin{remark}[Sharpness of the $|F(z) - 1| \le F(|z|) - 1$ barrier]
@@ -297,7 +325,7 @@ Along the diagonal $m = n = k$, we have $\E[C_{k,k,k}] = \sum_{j=1}^k j^{-2} \to
 \label{sec:obstructions}
 % ===========================================================================
 
-To chart what \emph{can} and \emph{cannot} prove Conjectures~10 and~11 for all $k$, we systematically tested the principal analytic, probabilistic, operator-theoretic, and formal-power-series proof strategies against exact rational arithmetic and $70$- to $130$-digit \code{mpmath} evaluation. Every obstruction below is independently reproduced by \code{scripts/verify_obstructions.py}.
+To chart what \emph{can} and \emph{cannot} prove Conjectures~10 and~11 for all $k$, we systematically tested the principal analytic, probabilistic, operator-theoretic, and formal-power-series proof strategies against exact rational arithmetic and $70$- to $130$-digit \code{mpmath} evaluation. The six core computational suites---exact rational ground truth, the three exact rational mechanism kills (horizontal increment, renewal positivity, and the qualitative $\log(f+g)$ counterexample), the $k = 8$ vs.\ $k = 9$ L\'evy density threshold, the $130$-digit $k = 18$ left-half-plane zero and $13 \times 13$ Stieltjes Hankel failure, the exact Table~\ref{tab:janson-k5} boundary Janson--Rouch\'e suprema and $(5,5,5)$ root modulus, and the first real-zero scaling checks---are independently reproduced by \code{scripts/verify_obstructions.py} (see Section~\ref{sec:lean}).
 
 \subsection{Exact Infinite-Divisibility Threshold at \texorpdfstring{$k = 9$}{k = 9}}
 \label{sec:k9}
@@ -316,21 +344,21 @@ For diagonal triples $(k,k,k)$ with $3 \le k \le 8$, all zeros $\zeta$ of $P_{k,
 \[
   \min_{\zeta} \RePart(\zeta - 9) \;=\; -1.031331 \;<\; 0 \qquad (\min \RePart(\zeta)/9 = 0.885408).
 \]
-Consequently, $e^{9t} g(t)$ oscillates with exponentially growing amplitude $e^{+1.031331 t}$ and turns strictly negative already at $t = 2.275$:
+Consequently, $e^{9t} g(t)$ oscillates with exponentially growing amplitude $e^{+1.031331 t}$, first crossing zero at $t_0 \approx 2.2713$ and turning strictly negative at the explicit witness $t = 2.275$:
 \[
   e^{9 \cdot 2.275}\, g(2.275) \;\approx\; -1.050563 \;<\; 0.
 \]
-Hence $C_{k,k,k}$ is \emph{not} infinitely divisible for $k = 9$, and shifted Hurwitz stability ($\RePart(\zeta) \ge mn/k$) fails at $k = 9$.
+Hence $C_{k,k,k}$ is \emph{not} infinitely divisible for $k = 9$, and shifted Hurwitz stability ($\RePart(\zeta) \ge mn/k$) fails at $k = 9$ (Table~\ref{tab:k9-levy}).
 \end{obstruction}
 
 \begin{table}[ht]
 \centering
-\caption{Exact L\'evy density $g(t)$ and shifted Hurwitz margin $\min \RePart(\zeta - R)$ for $k = 3,\dots,9$.}
+\caption{Exact L\'evy density $g(t)$ and shifted Hurwitz margin $\min \RePart(\zeta - R)$ for $k = 3,\dots,9$. At $(9,9,9)$, $g(t)$ first crosses zero at $t_0 \approx 2.2713$ and attains $e^{9t} g(t) \approx -1.0506$ at the witness $t = 2.275$.}
 \label{tab:k9-levy}
 \small
 \begin{tabular}{@{}lrrrrl@{}}
 \toprule
-$(k,m,n)$ & $\deg P$ & $g(0^+)$ & $\min \RePart(\zeta - R)$ & First $t$ with $g(t) < 0$ & Inf.\ Divisible? \\
+$(k,m,n)$ & $\deg P$ & $g(0^+)$ & $\min \RePart(\zeta - R)$ & Negative witness $t$ & Inf.\ Divisible? \\
 \midrule
 $(3,3,3)$ & $3$  & $3$ & $+0.508501$ & None & Yes \\
 $(4,4,4)$ & $6$  & $4$ & $+0.301229$ & None & Yes \\
@@ -338,7 +366,7 @@ $(5,5,5)$ & $10$ & $5$ & $+0.214788$ & None & Yes \\
 $(6,6,6)$ & $15$ & $6$ & $+0.167066$ & None & Yes \\
 $(7,7,7)$ & $21$ & $7$ & $+0.136747$ & None & Yes \\
 $(8,8,8)$ & $28$ & $8$ & $+0.115763$ & None & Yes \\
-$(9,9,9)$ & $36$ & $9$ & $\mathbf{-1.031331}$ & $t = 2.275$ ($e^{9t}g \approx -1.0506$) & \textbf{No} \\
+$(9,9,9)$ & $36$ & $9$ & $\mathbf{-1.031331}$ & $t = 2.275$ ($t_0 \approx 2.2713$) & \textbf{No} \\
 \midrule
 $(9,9,11)$ & $36$ & $9$ & $+0.304674$ & None & Yes \\
 $(9,18,18)$ & $36$ & $9$ & $+3.043443$ & None & Yes \\
@@ -385,7 +413,7 @@ certified to residual $|F_{18,18,18}(z_{18})| < 10^{-100}$ ($2.86 \times 10^{-13
 \renewcommand{\labelenumi}{(\roman{enumi})}
   \item Unshifted Hurwitz / right-half-plane stability of $F_{k,m,n}(z)$ fails at $k = 18$.
   \item The Laplace transform $\E[e^{-s C_{18,18,18}}] = F_{18,18,18}(-s)$ vanishes in the open right half-plane at $\RePart(s) = +1.1852306058 > 0$, providing a direct analytic refutation of infinite divisibility (since every infinitely divisible nonnegative random variable has a zero-free Laplace transform on $\RePart(s) \ge 0$).
-  \item Defining the cumulant Stieltjes Hankel matrices $H_r = (\kappa_{i+j+1})_{0 \le i,j < r}$ and $H^{(1)}_r = (\kappa_{i+j+2})_{0 \le i,j < r}$ (where $\kappa_{m+1} = m!\,[z^m](F'/F) = \int_0^\infty t^m g(t)\,dt$), both $13 \times 13$ minors turn strictly negative at $k = 18$:
+  \item Defining $L_m \coloneqq [z^m](F'/F)$ and the cumulant Stieltjes Hankel matrices $H_r = (\kappa_{i+j+1})_{0 \le i,j < r}$ and $H^{(1)}_r = (\kappa_{i+j+2})_{0 \le i,j < r}$ (where $\kappa_{m+1} = m!\,L_m = \int_0^\infty t^m g(t)\,dt$), both $13 \times 13$ minors turn strictly negative at $k = 18$:
   \[
     \det H_{13} \;\approx\; -4.4233 \times 10^{-105} \;<\; 0, \qquad
     \det H^{(1)}_{13} \;\approx\; -2.2272 \times 10^{-112} \;<\; 0.
@@ -395,7 +423,7 @@ certified to residual $|F_{18,18,18}(z_{18})| < 10^{-100}$ ($2.86 \times 10^{-13
 \end{obstruction}
 
 \subsection{Complete Mechanism-Kill Matrix and Surviving Inductive Core}
-Beyond infinite divisibility and Hurwitz stability, we tested seven additional candidate mechanisms for an inductive proof of Conjectures~10 and~11. Table~\ref{tab:go-kill} summarizes the complete falsification landscape.
+Beyond infinite divisibility and Hurwitz stability, we tested seven additional candidate mechanisms for an inductive proof of Conjectures~10 and~11. In Table~\ref{tab:go-kill}, $\rho \coloneqq |z|/R$ denotes the normalized disk radius; $L_{i,j}[p] \coloneqq [z^{p-1}](u'_{i,j}/u_{i,j})$ are the logarithmic-derivative coefficients of cell $u_{i,j}$; $A_{i,j} \coloneqq \frac{1}{m-j}u_{i-1,j} + u_{i-1,j-1}$ and $B_{i,j} \coloneqq \frac{i+1-j}{N_{i-1}} z u_{i,j-1}$ denote the pre-pole additive summands in \eqref{eq:rec-int} (with normalized step factors $h_1, h_2$ and coupling weight $c_2$); $Q_i \coloneqq \frac{z}{N_{i-1}} u_{i,i-1}/u_{i-1,i-1}$ is the diagonal additive factor in \eqref{eq:rec-diag} ($u_{i,i} = u_{i-1,i-1}(1 + Q_i)$); $D_i, R_{i,j}$ (and diagonal/vertical quotients $\mathrm{Diag}, V$) are M\"obius step-ratio transforms of $u_{i,j}$; MLR denotes monotone likelihood ratio ordering of power-series coefficients; and $c/(2a)$ measures the quadratic-to-linear cumulant coupling inside an additive step $f + g$. Table~\ref{tab:go-kill} summarizes the complete falsification landscape.
 
 \begin{table}[ht]
 \centering
@@ -416,7 +444,7 @@ M\"obius ratios $D_i, R_{i,j}$ \& cones & \textbf{KILL} & $|D_i|>1$ at $k=3$; $\
 Janson ratio $\RePart(F/J) > 0$ & \textbf{KILL} & $\min \RePart(F/J) < 0$ at $k=8, \rho=0.95$ and $k=35, \rho=0.50$. \\
 Horizontal cumulant increment & \textbf{KILL} & Exact $\Q$ failure at $(3,3,3)$, cell $(3,3)$, $p=8$: $[z^7]\frac{d}{dz}\log(u_{3,3}/u_{3,2}) = -\frac{8154280507}{9227446944279201} \approx -8.837 \times 10^{-7}$. \\
 Renewal positivity ($1 - 1/F$) & \textbf{KILL} & Exact $\Q$ failure at $(2,2,2)$, $p=2$: $[z^2](1 - 1/F_{2,2,2}) = -7/16 < 0$. \\
-Kaluza log-convexity of $u_{i,j}, Q_i$ & \textbf{KILL} & All $u_{i,j}$ and $Q_i$ are strictly log-\emph{concave} (opposite of Kaluza). \\
+Kaluza log-convexity of $u_{i,j}, Q_i$ & \textbf{KILL} & Coefficients of $u_{i,j}$ and $Q_i$ are log-\emph{concave} (strictly for $i \ge 2$; opposite of Kaluza). \\
 S-fraction Hankel positivity & \textbf{KILL} & Fails at $2 \times 2$ for $Q_k/z$ ($k=2$), $h_2/z$ ($k=3$), and $h_1$ ($k=4$). \\
 Step factor $h_1$ positivity & \textbf{KILL} & Holds $k=2..5$; fails at $k=6$, cell $(6,5)$: $h_1[15] \approx -5.67 \times 10^{-18}$. \\
 Qualitative $\log(f+g)$ lemma & \textbf{KILL} & Toy $f=1, g=3z/(1-z)$ gives $[z^2]\log(f+g) = -3/2 < 0$; quantitative coupling $c \le 2a$ is mandatory. \\
@@ -439,11 +467,11 @@ The survival of the bottom five rows in Table~\ref{tab:go-kill} sharply narrows 
 
 To test whether any counterexample to Conjecture~11 emerges past the $k = 9$ and $k = 18$ obstructions, we computed adaptive argument-principle winding numbers of $F_{k,m,n}(z)$ around $|z| = (1 - 10^{-4}) R$ (keeping the maximal step phase increment $\max |\Delta \theta| < 0.35$ rad) at $70$-digit precision ($k \le 17$) and $130$-digit precision ($18 \le k \le 25$), together with the exact first real zero $z_1 > R$.
 
-Across all $23$ diagonal triples $(k,k,k)$ ($k = 3, \dots, 25$), $12$ off-diagonal triples up to $(20,20,25)$, and $1{,}100$ Conjecture~10 cumulants ($p \le 100$ across $11$ triples), we observed \textbf{zero counterexamples}. Table~\ref{tab:scaling} shows the diagonal scaling behavior: the closest zero to the origin is always the first positive real zero $z_1$, trapped tightly between the leading pole $p_0 = k$ and the second pole $p_1 = k + \frac{k}{k-2}$, with the rescaled gap $c_k \coloneqq k^2(z_1/k - 1)$ decreasing monotonically from $1.5255$ at $k = 3$ to $0.8031$ at $k = 25$.
+Across all $23$ diagonal triples $(k,k,k)$ ($k = 3, \dots, 25$), $12$ off-diagonal triples up to $(20,20,25)$, and $1{,}100$ Conjecture~10 cumulants ($p \le 100$ across $11$ triples), we observed \textbf{zero counterexamples}. Table~\ref{tab:scaling} shows the diagonal scaling behavior: the closest zero to the origin is always the first positive real zero $z_1$, trapped tightly between the leading pole $p_0 = k$ and the second pole $p_1 = \frac{(k-1)^2}{k-2} = k + \frac{1}{k-2}$ (so $p_1 - p_0 = \frac{1}{k-2} = \Theta(1/k)$), with the rescaled gap $c_k \coloneqq k^2(z_1/k - 1)$ decreasing monotonically from $1.5255$ at $k = 3$ to $0.8031$ at $k = 25$.
 
 \begin{table}[ht]
 \centering
-\caption{High-precision diagonal winding numbers ($\mathrm{wind} = 0$ on $|z| = (1 - 10^{-4})k$ in every row) and first real-zero scaling for $k = 3, \dots, 25$. Here $p_0 = k$ and $p_1 = k + k/(k-2)$ are the two smallest poles.}
+\caption{High-precision diagonal winding numbers ($\mathrm{wind} = 0$ on $|z| = (1 - 10^{-4})k$ in every row) and first real-zero scaling for $k = 3, \dots, 25$. Here $p_0 = k$ and $p_1 = (k-1)^2/(k-2) = k + 1/(k-2)$ are the two smallest poles (with $p_1 - p_0 = 1/(k-2) = \Theta(1/k)$).}
 \label{tab:scaling}
 \small
 \begin{tabular}{@{}rrrrrr@{}}
@@ -474,7 +502,7 @@ $25$ & $130$ & $0$ & $25.03212525$ & $1.00128501$ & $0.8031$ \\
 \label{sec:lean}
 % ===========================================================================
 
-All positive theorems (Theorems~\ref{thm:k4}, \ref{thm:k5}, and \ref{thm:allk}) are formalized as four self-contained Lean~4 files in the accompanying \code{Lean/} directory, verified against Lean \code{leanprover/lean4:v4.34.1} and Mathlib commit \code{d13f23b723b8a846827a245b89c10fc7d3f11612}. Every file sets \code{set_option autoImplicit false}, imports \code{Mathlib}, compiles with exit code $0$ and $0$ warnings, contains $0$ occurrences of \code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, or unsafe metaprogramming, and audits its main theorems via \texttt{\#print axioms}. Every certified theorem depends solely on Lean's three standard axioms \code{[propext, Classical.choice, Quot.sound]}.
+All positive theorems (Theorems~\ref{thm:k4}, \ref{thm:k5}, and \ref{thm:allk}) are formalized as four self-contained Lean~4 \cite{deMouraUllrich2021} / Mathlib \cite{Mathlib2020} files in the accompanying \code{Lean/} directory (Table~\ref{tab:lean-audit}), verified against Lean \code{leanprover/lean4:v4.34.1} and Mathlib commit \code{d13f23b723b8a846827a245b89c10fc7d3f11612}. Every file sets \code{set_option autoImplicit false}, imports \code{Mathlib}, compiles with exit code $0$ and $0$ warnings, contains $0$ occurrences of \code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, or unsafe metaprogramming, and audits its main theorems via \texttt{\#print axioms}. Every certified theorem depends solely on Lean's three standard axioms \code{[propext, Classical.choice, Quot.sound]}.
 
 \begin{table}[ht]
 \centering
@@ -482,14 +510,14 @@ All positive theorems (Theorems~\ref{thm:k4}, \ref{thm:k5}, and \ref{thm:allk}) 
 \label{tab:lean-audit}
 \footnotesize
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm}rrp{1.9cm}>{\raggedright\arraybackslash}p{5.0cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm}rrl>{\raggedright\arraybackslash}p{4.6cm}@{}}
 \toprule
 File (\code{Lean/...}) & Lines & Bytes & SHA-256 (12) & Certified Main Theorems (Standard Axioms Only) \\
 \midrule
 \code{arxiv_2602_07563_k4_zero_free.lean} & $620$ & $59{,}013$ & \code{345c86465b81} & \code{mgfEval_three_three_three_eq}, \code{mgfEval_four_eq}, \code{P4_eval_symm}, \code{P4_eval_ne_zero_all}, \code{isZeroFreeOnMainDisk_four} \\
 \code{wastlund_all_k_zero_free.lean} & $1{,}491$ & $87{,}573$ & \code{766c6fff528e} & \code{mgfEval_three_three_three_eq}, \code{isZeroFreeOnMainDisk_one}, \code{mgfEval_ofReal_ne_zero_all_k}, \code{norm_mgfEval_sub_one_le_all_k}, \code{harmShift_div_sum_eq_sum_inv_sq}, \code{isZeroFreeOnScaledDisk_all_k} \\
 \code{wastlund_k5_diag_zero_free.lean} & $392$ & $33{,}845$ & \code{e9d0129ad04f} & \code{mgfEval_five_five_five_eq}, \code{P555_ne_zero_closed_disk}, \code{isZeroFreeOnMainDisk_five_five_five} \\
-\code{wastlund_k5_full_zero_free.lean} & $3{{,}}043$ & $514{,}129$ & \code{60d26e2b1f48} & \code{mgfEval_three_three_three_eq}, \code{mgfEval_five_eq}, \code{P5_eval_symm}, \code{P5_eval_ne_zero_all}, \code{isZeroFreeOnMainDisk_five} \\
+\code{wastlund_k5_full_zero_free.lean} & $3{,}043$ & $514{,}129$ & \code{60d26e2b1f48} & \code{mgfEval_three_three_three_eq}, \code{mgfEval_five_eq}, \code{P5_eval_symm}, \code{P5_eval_ne_zero_all}, \code{isZeroFreeOnMainDisk_five} \\
 \midrule
 \textbf{Total} & $\mathbf{5{,}546}$ & $\mathbf{694{,}560}$ & — & \textbf{0 warnings, 0 \code{sorry}, \code{[propext, Classical.choice, Quot.sound]}} \\
 \bottomrule
@@ -500,7 +528,7 @@ File (\code{Lean/...}) & Lines & Bytes & SHA-256 (12) & Certified Main Theorems 
 All Lean~4 proofs, verification scripts, and SHA-256 checksums are publicly archived at \url{https://github.com/EmbarkBlue/math} (directory \code{wastlund-2026/}).
 
 \paragraph{Reproducibility.}
-The standalone script \code{scripts/verify_obstructions.py} (Python~3.10+ and \code{mpmath}) reproduces in a few seconds: (1)~the exact rational ground-truth check $F_{3,3,3}(1) = 87/16$, (2)~the exact rational mechanism kills ($-8154280507/9227446944279201$, $-7/16$, and $-3/2$), (3)~the $k = 8$ vs.\ $k = 9$ L\'evy density threshold ($\min \RePart(\zeta - 9) \approx -1.031331$, $e^{9 \cdot 2.275} g(2.275) \approx -1.050563$), (4)~the $130$-digit $k = 18$ left-half-plane zero, $100/100$ positive cumulants, and negative $13 \times 13$ cumulant Stieltjes Hankel determinants ($\det H_{13} \approx -4.4233 \times 10^{-105}$, $\det H^{(1)}_{13} \approx -2.2272 \times 10^{-112}$), (5)~the $(5,5,5)$ degree-$10$ minimum root modulus $5.21478806 > 5$, and (6)~the first real-zero scaling checks for $k = 3, 4, 5, 10$.
+The standalone script \code{scripts/verify_obstructions.py} (Python~3.10+ and \code{mpmath}) reproduces in a few seconds: (1)~the exact rational ground-truth check $F_{3,3,3}(1) = 87/16$, (2)~the exact rational mechanism kills ($-8154280507/9227446944279201$, $-7/16$, and $-3/2$), (3)~the $k = 8$ vs.\ $k = 9$ L\'evy density threshold ($\min \RePart(\zeta - 9) \approx -1.031331$, crossing $t_0 \approx 2.2713$, and witness $e^{9 \cdot 2.275} g(2.275) \approx -1.050563$), (4)~the $130$-digit $k = 18$ left-half-plane zero, $100/100$ positive cumulants, and negative $13 \times 13$ cumulant Stieltjes Hankel determinants ($\det H_{13} \approx -4.4233 \times 10^{-105}$, $\det H^{(1)}_{13} \approx -2.2272 \times 10^{-112}$), (5)~all $11$ exact boundary Janson--Rouch\'e suprema in Table~\ref{tab:janson-k5} (including exact rational limits $1/3$ at $(3,3,3)$ and $7/10$ at $(4,4,4)$, and $1.0523 > 1$ at $(5,5,5)$ vs.\ $0.7828 < 1$ at $(5,5,6)$) together with the $(5,5,5)$ degree-$10$ minimum root modulus $5.21478806 > 5$, and (6)~the first real-zero scaling checks for $k = 3, 4, 5, 10$ bracketed strictly inside $(k, (k-1)^2/(k-2))$.
 
 % ===========================================================================
 \begin{thebibliography}{9}

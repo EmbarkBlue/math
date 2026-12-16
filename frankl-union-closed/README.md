@@ -19,7 +19,7 @@ $$\frac{3828852599667977}{10^{16}} < \widehat{c} < \frac{3828852599667978}{10^{1
    - `Frankl328.c_hat_bounds` and `Frankl328.c_hat_gt_costa_sadhu_2026`: Pure-kernel 16-digit enclosure and strict improvement certificate.
    - `Frankl328.frankl_golden_ratio_bound`: Self-contained proof of the golden-ratio bound $(3 - \sqrt{5})/2$.
 
-2. **Theorem 2 — Matching Universal Two-Copy Impossibility (`Lean/FranklUniversalBarrier.lean`, independent full-Mathlib formalization; priority on the $\mathcal{C}_3$ barrier belongs to L. Eriksson, `ARR-2026-2BGYGXV08Q9WW940`, Dec 6, 2026):**
+2. **Theorem 2 — Matching Universal Two-Copy Impossibility (`Lean/FranklUniversalBarrier.lean`, independent full-Mathlib formalization; priority on the $\mathcal{C}_3(P)$ wall belongs to L. Eriksson, *"Exact universal $C_3(P)$ information-theoretic wall & unique $k = 2$ optimality for Frankl's Union-Closed Sets Conjecture"*, `airr.science`, `ARR-2026-2BGYGXV08Q9WW940`, Dec 6, 2026):**
    - `Frankl328Barrier.adversary1_w0_floor`: For any finite convex combination of the independent protocol and $N$ valid two-copy protocols over conditionally i.i.d. couplings $\mathcal{C}_3(P)$ with arbitrary positive Hirschfeld–Gebelein–Rényi maximal-correlation caps $\eta_j > 0$, Liu's single-letter criterion with factor $\gamma$ forces $w_0 \ge \gamma / (2(1-c))$.
    - `Frankl328Barrier.universal_2copy_liu_barrier` & `universal_2copy_liu_barrier_strict`: Under the same hypotheses with $\gamma \ge 1$ (resp. $\gamma > 1$), no $m(P)/m$ relaxation and no rank-1 product relaxation, $c \le \widehat{c}$ (resp. $c < \widehat{c}$), tightening Costa and Sadhu's Proposition 7.2 from $0.400361\ldots$ to the exact sharp threshold $\widehat{c}$.
 

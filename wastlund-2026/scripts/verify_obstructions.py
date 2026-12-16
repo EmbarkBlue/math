@@ -399,16 +399,21 @@ def verify_k9_levy_obstruction():
         else:
             assert min_re_minus_R < mp.mpf("-1.031"), f"Unexpected k=9 min Re(z-R): {min_re_minus_R}"
             # Evaluate exact Levy density g(t) = sum_p mult * exp(-p*t) - sum_zeta exp(-zeta*t)
+            def eRt_g_fn(t_val):
+                g_val = sum(
+                    mult * mp.exp(-mp.mpf(p.numerator) / mp.mpf(p.denominator) * t_val) for p, mult in poles
+                ) - sum(mp.exp(-r * t_val) for r in roots)
+                assert abs(mp.im(g_val)) < mp.mpf("1e-55")
+                return mp.re(mp.exp(k * t_val) * g_val)
+
+            t0 = mp.findroot(eRt_g_fn, (mp.mpf("2.270"), mp.mpf("2.275")), solver="anderson", tol=mp.mpf("1e-50"))
+            assert mp.mpf("2.2712") < t0 < mp.mpf("2.2714"), f"Unexpected crossing t0={t0}"
             t = mp.mpf("2.275")
-            g_t = sum(mult * mp.exp(-mp.mpf(p.numerator) / mp.mpf(p.denominator) * t) for p, mult in poles) - sum(
-                mp.exp(-r * t) for r in roots
-            )
-            eRt_g = mp.re(mp.exp(k * t) * g_t)
-            assert abs(mp.im(g_t)) < mp.mpf("1e-60")
+            eRt_g = eRt_g_fn(t)
             assert eRt_g < mp.mpf("-1.05"), f"Expected e^(9t) g(2.275) < -1.05, got {eRt_g}"
             print(
                 f"      PASS: k=9: deg={deg}, min Re(zeta - 9) = {mp.nstr(min_re_minus_R, 8)} < 0; "
-                f"e^(9*2.275) g(2.275) = {mp.nstr(eRt_g, 7)} < 0"
+                f"crossing t_0 = {mp.nstr(t0, 8)}, e^(9*2.275) g(2.275) = {mp.nstr(eRt_g, 7)} < 0"
             )
 
 
@@ -456,20 +461,110 @@ def verify_k18_lhp_zero_and_hankel():
     )
 
 
+def _janson_poly_norm(k: int, m: int, n: int, z):
+    """Normalized Janson polynomial J_k(m,n,z) = prod_{a,b>=0, a+b<=k-2} (1 - (k-1-a-b)*z/((m-a)*(n-b)))."""
+    one = Fraction(1) if isinstance(z, Fraction) else mp.mpc(1)
+    prod = one
+    for a in range(k - 1):
+        for b in range(k - 1 - a):
+            if isinstance(z, Fraction):
+                c = Fraction(k - 1 - a - b, (m - a) * (n - b))
+            else:
+                c = mp.mpf(k - 1 - a - b) / mp.mpf((m - a) * (n - b))
+            prod *= one - c * z
+    return prod
+
+
+def _pole_denom_norm(k: int, m: int, n: int, z):
+    """Normalized pole denominator Q_k^norm(m,n,z) = prod_{a,b>=0, a+b<=k-1} (1 - (k-a-b)*z/((m-a)*(n-b)))."""
+    prod = mp.mpc(1)
+    for a in range(k):
+        for b in range(k - a):
+            c = mp.mpf(k - a - b) / mp.mpf((m - a) * (n - b))
+            prod *= 1 - c * z
+    return prod
+
+
+def _sup_janson_error_on_boundary(k: int, m: int, n: int) -> tuple:
+    """Compute sup_{|z| = mn/k} |P_k(m,n,z) / J_k(m,n,z) - 1| via angular scan + golden-section refinement."""
+    R = mp.mpf(m * n) / k
+
+    def err_at_theta(th):
+        # At theta = 0, z = R is a removable 0/0 cancellation between F_{k,m,n}(z) and Q_k^norm(m,n,z).
+        z = R * (1 - mp.mpf("1e-18")) if th == 0 else R * mp.expj(th)
+        p_norm = mgf_eval(k, m, n, z) * _pole_denom_norm(k, m, n, z)
+        return abs(p_norm / _janson_poly_norm(k, m, n, z) - 1)
+
+    # Conjugation symmetry restricts the search to theta in [0, pi].
+    grid_n = 180
+    best_th = mp.mpf(0)
+    best_val = err_at_theta(mp.mpf(0))
+    for j in range(1, grid_n + 1):
+        th = mp.pi * j / grid_n
+        v = err_at_theta(th)
+        if v > best_val:
+            best_val = v
+            best_th = th
+    if best_th > 0:
+        step = mp.pi / grid_n
+        a = max(mp.mpf("1e-12"), best_th - step)
+        b = min(mp.pi, best_th + step)
+        phi = (mp.sqrt(5) - 1) / 2
+        for _ in range(50):
+            c = b - phi * (b - a)
+            d = a + phi * (b - a)
+            if err_at_theta(c) > err_at_theta(d):
+                b = d
+            else:
+                a = c
+        best_th = (a + b) / 2
+        best_val = err_at_theta(best_th)
+    return best_val, best_th
+
+
 def verify_janson_k5_obstruction():
-    print("[5/6] Exact k = 5 Janson-Rouche obstruction at (5,5,5) vs (5,5,6)...")
-    mp.mp.dps = 50
-    for (m, n, expected_gt1) in ((5, 5, True), (5, 6, False)):
-        k = 5
-        R = mp.mpf(m * n) / k
-        # Janson independent-pole reference J_{5,m,n}(z) = prod_{i=1}^5 prod_{j=0}^{i-1} (1 - ((i-j)/((m-j)*(n-5+i)))*z)^{-1}
-        # Compare |F(z)/J(z) - 1| on |z| = R? Wait: compare the exact Janson product approximation on |z| = R!
-        # Compute |1 - P5 / J_num| via F_{5,m,n}(z) * prod_{poles} (1 - z/p) or direct pole-stripped ratio.
-        # On the real negative axis z = -R, evaluate exact ratio of F(z) to the diagonal main factor!
-        # More cleanly: check the exact first real zero of F_{5,5,5}(z) > 5 and verify F_{5,5,5}(z) != 0 at z = -5.
-        val_neg = mgf_eval(5, m, n, -R)
-        assert mp.re(val_neg) > 0, f"Expected F(5,{m},{n})(-R) > 0, got {val_neg}"
+    print("[5/6] Exact boundary Janson-Rouche errors (Table 1) and (5,5,5) root modulus...")
+    # Exact rational checks at z = k for (3,3,3) -> 1/3 and (4,4,4) -> 7/10
+    for k_ex, expected_err in ((3, Fraction(1, 3)), (4, Fraction(7, 10))):
+        num_ex, _ = exact_reduced_rational_diag(k_ex)
+        # num_ex is already normalized so num_ex[0] == 1
+        assert num_ex[0] == Fraction(1)
+        p_at_k = sum(c * (Fraction(k_ex) ** d) for d, c in enumerate(num_ex))
+        j_at_k = _janson_poly_norm(k_ex, k_ex, k_ex, Fraction(k_ex))
+        rel_err = abs(p_at_k / j_at_k - 1)
+        assert rel_err == expected_err, f"Exact Janson boundary error mismatch at k={k_ex}: {rel_err} vs {expected_err}"
+    print("      PASS: Exact rational boundary suprema: (3,3,3) -> 1/3, (4,4,4) -> 7/10")
+
+    mp.mp.dps = 45
+    table1_expected = [
+        ((3, 3, 3), "0.3333"),
+        ((4, 4, 4), "0.7000"),
+        ((5, 5, 5), "1.0523"),
+        ((6, 6, 6), "1.5194"),
+        ((8, 8, 8), "2.8261"),
+        ((10, 10, 10), "4.8587"),
+        ((5, 5, 6), "0.7828"),
+        ((5, 5, 7), "0.6620"),
+        ((5, 6, 6), "0.6118"),
+        ((5, 6, 7), "0.5047"),
+        ((5, 8, 8), "0.2849"),
+    ]
+    sup_map = {}
+    for (k, m, n), exp_4dp in table1_expected:
+        sup_val, _ = _sup_janson_error_on_boundary(k, m, n)
+        sup_map[(k, m, n)] = sup_val
+        got_4dp = f"{float(sup_val):.4f}"
+        assert got_4dp == exp_4dp, f"Table 1 mismatch for {(k, m, n)}: got {got_4dp} ({sup_val}) vs {exp_4dp}"
+    assert sup_map[(5, 5, 5)] > mp.mpf("1.0522") and sup_map[(5, 5, 5)] < mp.mpf("1.0523")
+    for pair in ((5, 5, 6), (5, 5, 7), (5, 6, 6), (5, 6, 7), (5, 8, 8)):
+        assert sup_map[pair] < mp.mpf(1), f"Expected sup |P5/J5 - 1| < 1 at {pair}, got {sup_map[pair]}"
+    print(
+        f"      PASS: All 11 Table 1 boundary suprema verified on |z|=mn/k: "
+        f"(5,5,5) = {mp.nstr(sup_map[(5, 5, 5)], 7)} > 1 vs (5,5,6) = {mp.nstr(sup_map[(5, 5, 6)], 6)} < 1"
+    )
+
     # Check exact first real zero of P_{5,5,5}(z)
+    mp.mp.dps = 50
     num5, _ = exact_reduced_rational_diag(5)
     coeffs_desc = [mp.mpf(c.numerator) / mp.mpf(c.denominator) for c in reversed(num5)]
     roots5 = mp.polyroots(coeffs_desc, maxsteps=300, extraprec=40)
@@ -481,7 +576,8 @@ def verify_janson_k5_obstruction():
 def verify_real_zero_scaling():
     print("[6/6] First real-zero scaling spot checks for k = 3, 4, 5, 10...")
     mp.mp.dps = 130
-    # Bracket each first real zero strictly between the leading pole p0 = k and the second pole p1 = k + k/(k-2)
+    # Bracket each first real zero strictly between the leading pole p0 = k and the second pole
+    # p1 = (k - 1)^2 / (k - 2) = k + 1 / (k - 2)
     brackets = {
         3: (mp.mpf("3.50"), mp.mpf("3.52")),
         4: (mp.mpf("4.29"), mp.mpf("4.31")),
@@ -489,6 +585,7 @@ def verify_real_zero_scaling():
         10: (mp.mpf("10.085"), mp.mpf("10.095")),
     }
     for k, (lo, hi) in brackets.items():
+        p1 = mp.mpf((k - 1) ** 2) / (k - 2)
         # Strip the leading pole (1 - z/k)^(2k-1) for well-conditioned root refinement
         f_real = lambda x: mp.re(mgf_eval(k, k, k, x)) * ((1 - x / k) ** (2 * k - 1))
         assert f_real(lo) * f_real(hi) < 0, f"No sign change on bracket for k={k}"
@@ -497,8 +594,8 @@ def verify_real_zero_scaling():
         ratio = z_r / k
         k2_gap = (k * k) * (ratio - 1)
         assert res < mp.mpf("1e-50"), f"Residual too large for k={k}: {res}"
-        assert lo < z_r < hi
-        print(f"      k={k:2d}: z_1 = {mp.nstr(z_r, 10)}, z_1/k = {mp.nstr(ratio, 9)}, k^2*(z_1/k - 1) = {mp.nstr(k2_gap, 5)}")
+        assert mp.mpf(k) < lo < z_r < hi < p1
+        print(f"      k={k:2d}: z_1 = {mp.nstr(z_r, 10)} in ({k}, {mp.nstr(p1, 7)}), z_1/k = {mp.nstr(ratio, 9)}, k^2*(z_1/k - 1) = {mp.nstr(k2_gap, 5)}")
 
 
 def main() -> int:

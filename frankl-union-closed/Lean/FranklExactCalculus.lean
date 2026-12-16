@@ -1815,8 +1815,8 @@ lemma W0Fun_small_lower_bound {τ w u : ℝ} (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1)
         mul_le_mul_of_nonneg_left hH_ge (Real.exp_pos _).le
 
 /-- **Complete Analytic Proof of Lemma 2 (`hL2` on ALL of `[0, 1]^2`) with ZERO slack!**
-Plugs directly into `Frankl328.frankl_of_costa_sadhu_pointwise_cert` once `@sync-engineer` supplies
-the 5 numerical certificates (`hG16`, `hW0G`, `hC1/hC2/hC3`, `hPD`, `hCompact`)! -/
+Plugs directly into `Frankl328.frankl_of_costa_sadhu_pointwise_cert` given
+the 5 numerical certificates (`hG16`, `hW0G`, `hC1/hC2/hC3`, `hPD`, `hCompact`). -/
 theorem lemma2_of_interval_certs {t_lo t_hi d_max : ℝ}
     (hτ0 : 0 ≤ tau_hat) (hτ1 : tau_hat ≤ 1)
     (hm_pos : 0 < m_hat) (hα0 : 0 ≤ alpha_hat) (hβ0 : 0 ≤ beta_hat)

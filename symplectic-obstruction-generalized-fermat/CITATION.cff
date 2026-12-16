@@ -1,0 +1,192 @@
+cff-version: 1.2.0
+title: "Orbifold-Monodromy CM Conservation and a Real-Symplectic Sp_4(R) Obstruction for (3,5,p) Abelian Surface Families"
+message: "If you use this preprint, Lean 4 formalization, or symbolic verification script, please cite it as below."
+type: software
+authors:
+  - family-names: "Blue"
+    given-names: "Joey"
+    affiliation: "EmbarkBlue"
+version: "1.0.0"
+date-released: "2026-12-16"
+keywords:
+  - generalized Fermat equation
+  - rigid local systems
+  - symplectic monodromy
+  - complex multiplication
+  - hypergeometric motives
+  - Deligne canonical extension
+  - Lean 4
+  - Mathlib
+license: "MIT"
+repository-code: "https://github.com/EmbarkBlue/math"
+references:
+  - type: article
+    title: "Rigid local systems, Hilbert modular forms, and Fermat's last theorem"
+    authors:
+      - family-names: "Darmon"
+        given-names: "Henri"
+    journal: "Duke Mathematical Journal"
+    volume: 102
+    issue: 3
+    start: 413
+    end: 449
+    doi: "10.1215/S0012-7094-00-10233-5"
+    year: 2000
+  - type: article
+    title: "On the equations z^m = F(x, y) and Ax^p + By^q = Cz^r"
+    authors:
+      - family-names: "Darmon"
+        given-names: "Henri"
+      - family-names: "Granville"
+        given-names: "Andrew"
+    journal: "Bulletin of the London Mathematical Society"
+    volume: 27
+    issue: 6
+    start: 513
+    end: 543
+    doi: "10.1112/blms/27.6.513"
+    year: 1995
+  - type: book
+    title: "Exponential Sums and Differential Equations"
+    authors:
+      - family-names: "Katz"
+        given-names: "Nicholas M."
+    publisher:
+      name: "Princeton University Press"
+    doi: "10.1515/9781400882434"
+    year: 1990
+  - type: book
+    title: "Rigid Local Systems"
+    authors:
+      - family-names: "Katz"
+        given-names: "Nicholas M."
+    publisher:
+      name: "Princeton University Press"
+    doi: "10.1515/9781400882595"
+    year: 1996
+  - type: article
+    title: "On matrices in prescribed conjugacy classes with no common invariant subspace and sum zero"
+    authors:
+      - family-names: "Crawley-Boevey"
+        given-names: "William"
+    journal: "Duke Mathematical Journal"
+    volume: 118
+    issue: 2
+    start: 339
+    end: 352
+    doi: "10.1215/S0012-7094-03-11825-6"
+    year: 2003
+  - type: article
+    title: "Multiplicative preprojective algebras, middle convolution and the Deligne-Simpson problem"
+    authors:
+      - family-names: "Crawley-Boevey"
+        given-names: "William"
+      - family-names: "Shaw"
+        given-names: "Peter"
+    journal: "Advances in Mathematics"
+    volume: 201
+    issue: 1
+    start: 180
+    end: 208
+    doi: "10.1016/j.aim.2005.02.003"
+    year: 2006
+  - type: article
+    title: "An algorithm of Katz and its application to the inverse Galois problem"
+    authors:
+      - family-names: "Dettweiler"
+        given-names: "Michael"
+      - family-names: "Reiter"
+        given-names: "Stefan"
+    journal: "Journal of Symbolic Computation"
+    volume: 30
+    issue: 6
+    start: 761
+    end: 798
+    doi: "10.1006/jsco.2000.0382"
+    year: 2000
+  - type: article
+    title: "On symplectically rigid local systems of rank four and Calabi-Yau operators"
+    authors:
+      - family-names: "Bogner"
+        given-names: "Michael"
+      - family-names: "Reiter"
+        given-names: "Stefan"
+    journal: "Journal of Symbolic Computation"
+    volume: 48
+    start: 64
+    end: 100
+    doi: "10.1016/j.jsc.2011.11.007"
+    year: 2013
+  - type: book
+    title: "Equations Differentielles a Points Singuliers Reguliers"
+    authors:
+      - family-names: "Deligne"
+        given-names: "Pierre"
+    publisher:
+      name: "Springer-Verlag"
+    doi: "10.1007/BFb0061194"
+    year: 1970
+  - type: article
+    title: "Diophantine problems and p-adic period mappings"
+    authors:
+      - family-names: "Lawrence"
+        given-names: "Brian"
+      - family-names: "Venkatesh"
+        given-names: "Akshay"
+    journal: "Inventiones mathematicae"
+    volume: 221
+    issue: 3
+    start: 893
+    end: 999
+    doi: "10.1007/s00222-020-00966-7"
+    year: 2020
+  - type: article
+    title: "On modularity of totally real rank 2 hypergeometric motives and Darmon's program"
+    authors:
+      - family-names: "Mocanu"
+        given-names: "Diana"
+      - family-names: "Pacetti"
+        given-names: "Ariel"
+      - family-names: "Villagra Torcomian"
+        given-names: "Lucas"
+    identifiers:
+      - type: other
+        value: "arXiv:2612.18507"
+    year: 2026
+  - type: article
+    title: "Trivial solutions in Generalized Fermat equations"
+    authors:
+      - family-names: "Cazorla Garcia"
+        given-names: "Pedro-Jose"
+      - family-names: "Pacetti"
+        given-names: "Ariel"
+      - family-names: "Villagra-Torcomian"
+        given-names: "Lucas"
+    identifiers:
+      - type: other
+        value: "arXiv:2611.10667"
+    year: 2026
+  - type: article
+    title: "The Primitive Generalized Fermat Equation x^3+y^5=z^7: A computer-assisted proof"
+    authors:
+      - family-names: "Chocian"
+        given-names: "Peter"
+    identifiers:
+      - type: other
+        value: "arXiv:2609.26996"
+    year: 2026
+  - type: article
+    title: "Modularity theorems for abelian surfaces"
+    authors:
+      - family-names: "Boxer"
+        given-names: "George"
+      - family-names: "Calegari"
+        given-names: "Frank"
+      - family-names: "Gee"
+        given-names: "Toby"
+      - family-names: "Pilloni"
+        given-names: "Vincent"
+    identifiers:
+      - type: other
+        value: "arXiv:2502.20645"
+    year: 2025

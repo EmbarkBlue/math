@@ -1,13 +1,13 @@
 cff-version: 1.2.0
-title: "Machine-Checked Zero-Free Disk Theorems and Exact Structural Obstructions for Wastlund's Random Assignment MGF (k = 4, k = 5, and All k)"
+title: "Zero-Free Disk Theorems and Structural Obstructions for Wastlund's Random Assignment Moment Generating Function"
 message: "If you use this preprint, Lean 4 formalization, or computational obstruction verification script, please cite it as below."
 type: software
 authors:
   - family-names: "Blue"
     given-names: "Joey"
     affiliation: "EmbarkBlue"
-version: "1.0.0"
-date-released: "2026-12-08"
+version: "1.1.0"
+date-released: "2026-12-16"
 keywords:
   - random assignment problem
   - moment generating function

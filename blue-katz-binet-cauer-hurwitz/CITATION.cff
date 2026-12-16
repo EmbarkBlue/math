@@ -1,0 +1,113 @@
+cff-version: 1.2.0
+title: "Two-Parameter Binet-Lucas Representations, Passive Cauer Isometry, and Strict Hurwitz Stability for Blue-Katz Branch Polynomials"
+message: "If you use this preprint, Lean 4 formalization, or verification script, please cite it as below."
+type: software
+authors:
+  - family-names: "Blue"
+    given-names: "Joey"
+    affiliation: "EmbarkBlue"
+version: "1.0.0"
+date-released: "2026-12-16"
+keywords:
+  - Blue-Katz polynomials
+  - Dickson polynomials
+  - Binet-Lucas formula
+  - Hurwitz stability
+  - Cauer network synthesis
+  - Chebyshev polynomials
+  - Lean 4
+  - Mathlib
+license: "MIT"
+repository-code: "https://github.com/EmbarkBlue/math"
+references:
+  - type: article
+    title: "Ueber die Bedingungen, unter welchen eine Gleichung nur Wurzeln mit negativen reellen Theilen besitzt"
+    authors:
+      - family-names: "Hurwitz"
+        given-names: "A."
+    journal: "Mathematische Annalen"
+    volume: 46
+    issue: 2
+    start: 273
+    end: 284
+    year: 1895
+    doi: "10.1007/BF01446812"
+  - type: article
+    title: "Die Verwirklichung von Wechselstromwiderständen vorgeschriebener Frequenzabhängigkeit"
+    authors:
+      - family-names: "Cauer"
+        given-names: "Wilhelm"
+    journal: "Archiv für Elektrotechnik"
+    volume: 17
+    issue: 4
+    start: 355
+    end: 388
+    year: 1926
+    doi: "10.1007/BF01662000"
+  - type: article
+    title: "Synthesis of a Finite Two-terminal Network whose Driving-point Impedance is a Prescribed Function of Frequency"
+    authors:
+      - family-names: "Brune"
+        given-names: "Otto"
+    journal: "Journal of Mathematics and Physics"
+    volume: 10
+    start: 191
+    end: 236
+    year: 1931
+    doi: "10.1002/sapm1931101191"
+  - type: article
+    title: "On the Equations z^m = F(x, y) and Ax^p + By^q = Cz^r"
+    authors:
+      - family-names: "Darmon"
+        given-names: "Henri"
+      - family-names: "Granville"
+        given-names: "Andrew"
+    journal: "Bulletin of the London Mathematical Society"
+    volume: 27
+    issue: 6
+    start: 513
+    end: 543
+    year: 1995
+    doi: "10.1112/blms/27.6.513"
+  - type: article
+    title: "THEORY AND APPLICATIONS OF DICKSON POLYNOMIALS"
+    authors:
+      - family-names: "Lidl"
+        given-names: "Rudolf"
+    collection-title: "Topics in Polynomials of One and Several Variables and Their Applications"
+    start: 371
+    end: 395
+    year: 1993
+    doi: "10.1142/9789814360296_0023"
+  - type: book
+    title: "Chebyshev Polynomials"
+    authors:
+      - family-names: "Mason"
+        given-names: "J.C."
+      - family-names: "Handscomb"
+        given-names: "David C."
+    publisher:
+      name: "Chapman and Hall/CRC"
+    year: 2002
+    doi: "10.1201/9781420036114"
+  - type: conference-paper
+    title: "The lean mathematical library"
+    authors:
+      - name: "The mathlib Community"
+    collection-title: "Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs"
+    start: 367
+    end: 381
+    year: 2020
+    doi: "10.1145/3372885.3373824"
+  - type: conference-paper
+    title: "The Lean 4 Theorem Prover and Programming Language"
+    authors:
+      - family-names: "de Moura"
+        given-names: "Leonardo"
+      - family-names: "Ullrich"
+        given-names: "Sebastian"
+    collection-title: "Lecture Notes in Computer Science"
+    start: 625
+    end: 635
+    year: 2021
+    doi: "10.1007/978-3-030-79876-5_37"
